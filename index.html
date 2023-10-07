@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Hero — Workshop DIY</title>
+<link rel="icon" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Kufi+Arabic:wght@400;600;700&family=Amiri&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES & THEMES
+   ═══════════════════════════════════════════ */
+:root{
+  --bg:#020617;--bg2:#020617;--bg3:#0f172a;
+  --card:rgba(15,23,42,0.96);--border:rgba(148,163,184,0.28);
+  --text:#f9fafb;--text2:#9ca3af;
+  --accent:#22c55e;--accent2:#3b82f6;
+  --accent-soft:rgba(34,197,94,0.15);--accent-strong:rgba(34,197,94,0.7);
+  --danger:#f97373;--warn:#f59e0b;--success:#22c55e;
+  --code-bg:rgba(15,23,42,0.98);--code-border:rgba(31,41,55,0.95);
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  --mono:"Fira Code","SF Mono",ui-monospace,Menlo,Monaco,Consolas,monospace;
+  --radius:12px;--shadow:0 24px 60px rgba(15,23,42,0.85);
+  --transition:.25s cubic-bezier(.4,0,.2,1);
+  --level-color:#22c55e;
+}
+[data-theme="midnight"]{
+  --bg:#0f0e2a;--bg2:#0f0e2a;--bg3:#1a1844;--card:rgba(30,27,80,0.96);--border:rgba(99,102,241,0.3);
+  --accent:#fbbf24;--accent2:#818cf8;--accent-soft:rgba(251,191,36,0.15);--accent-strong:rgba(251,191,36,0.7);
+  --code-bg:rgba(18,16,58,0.98);--code-border:rgba(46,43,110,0.9);
+}
+[data-theme="sunrise"]{
+  --bg:#fef7ed;--bg2:#fff7ed;--bg3:#ffedd5;--card:rgba(255,255,255,0.96);--border:rgba(253,186,116,0.5);
+  --text:#1c1917;--text2:#78716c;--accent:#ea580c;--accent2:#dc2626;
+  --accent-soft:rgba(234,88,12,0.12);--accent-strong:rgba(234,88,12,0.7);
+  --code-bg:rgba(255,251,235,0.98);--code-border:rgba(253,230,138,0.7);--shadow:0 4px 24px rgba(0,0,0,.08);
+}
+[data-theme="synthwave"]{
+  --bg:#1a0533;--bg2:#1a0533;--bg3:#2d0a5e;--card:rgba(38,8,69,0.96);--border:rgba(109,40,217,0.4);
+  --accent:#f472b6;--accent2:#a78bfa;--accent-soft:rgba(244,114,182,0.15);--accent-strong:rgba(244,114,182,0.7);
+  --code-bg:rgba(30,6,64,0.98);--code-border:rgba(91,33,182,0.7);
+}
+[data-theme="paper"]{
+  --bg:#f5f1eb;--bg2:#ece8e1;--bg3:#e2ddd5;--card:rgba(255,255,255,0.96);--border:rgba(214,211,205,0.7);
+  --text:#2c2825;--text2:#6b6560;--accent:#b45309;--accent2:#0369a1;
+  --accent-soft:rgba(180,83,9,0.1);--accent-strong:rgba(180,83,9,0.6);
+  --code-bg:rgba(250,248,245,0.98);--code-border:rgba(214,211,205,0.7);--shadow:0 2px 12px rgba(0,0,0,.06);
+}
+[data-theme="arctic"]{
+  --bg:#0c1929;--bg2:#0c1929;--bg3:#152238;--card:rgba(18,30,50,0.96);--border:rgba(56,189,248,0.3);
+  --accent:#38bdf8;--accent2:#06b6d4;--accent-soft:rgba(56,189,248,0.15);--accent-strong:rgba(56,189,248,0.7);
+  --code-bg:rgba(12,25,41,0.98);--code-border:rgba(30,58,92,0.9);
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL COLORS
+   ═══════════════════════════════════════════ */
+[data-level="newbie"]  { --level-color:#22c55e; }
+[data-level="explorer"]{ --level-color:#3b82f6; }
+[data-level="advanced"]{ --level-color:#a855f7; }
+
+/* ═══════════════════════════════════════════
+   RTL
+   ═══════════════════════════════════════════ */
+[dir="rtl"]{direction:rtl;text-align:right}
+[dir="rtl"] .code-block,[dir="rtl"] .mono,[dir="rtl"] .code-body,[dir="rtl"] .prompt-preview{direction:ltr;text-align:left}
+[dir="rtl"] .explain-panel{border-left:none;border-right:4px solid var(--accent)}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);min-height:100vh;overflow-x:hidden;
+  transition:background var(--transition),color var(--transition);
+  background:
+    radial-gradient(circle at top left, rgba(34,197,94,0.18), transparent 50%),
+    radial-gradient(circle at bottom right, rgba(59,130,246,0.2), transparent 55%),
+    var(--bg);
+  background-attachment:fixed;color:var(--text);
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(15,23,42,0.5);border-radius:3px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,0.5);border-radius:3px}
+a{color:var(--accent);text-decoration:none}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none;transition:all var(--transition);border-radius:999px}
+img{max-width:100%}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#fff 25%));
+  color:#052e16;font-weight:600;border-radius:999px;font-size:.85rem;
+  border:1px solid var(--accent-strong);
+  box-shadow:0 12px 30px color-mix(in srgb,var(--accent),transparent 65%),0 0 0 1px rgba(15,23,42,0.95);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in srgb,var(--accent),transparent 50%)}
+.btn-outline{
+  background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.5);color:var(--text);box-shadow:none;
+}
+.btn-outline:hover{background:var(--accent);color:#052e16;border-color:var(--accent)}
+.btn-sm{padding:6px 14px;font-size:.78rem}
+.btn-level{
+  background:linear-gradient(135deg,var(--level-color),color-mix(in srgb,var(--level-color),#fff 25%));
+  border-color:var(--level-color);color:#fff;
+}
+
+/* ═══════════════════════════════════════════
+   BISMILLAH
+   ═══════════════════════════════════════════ */
+.bismillah{
+  position:absolute;top:6px;inset-inline:0;display:flex;justify-content:center;
+  font-family:"Amiri",serif;font-size:12px;opacity:0.3;
+  color:rgba(200,230,255,0.9);pointer-events:none;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════ */
+.header{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 24px;
+  background:radial-gradient(circle at top left,rgba(34,197,94,0.12),transparent 55%),
+    radial-gradient(circle at bottom right,rgba(59,130,246,0.18),transparent 60%),var(--bg);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(16px);flex-wrap:wrap;gap:8px;
+}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1.15rem}
+.logo img{width:48px;height:48px;border-radius:8px}
+.logo-text{display:flex;flex-direction:column}
+.logo-title{
+  font-size:1.1rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;
+  background:linear-gradient(135deg,#10b981,#3b82f6,#a855f7,#ec4899,#10b981);
+  background-size:300% 300%;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;animation:gradientShift 6s ease infinite;
+}
+.logo-subtitle{font-size:0.68rem;color:var(--text2);letter-spacing:0.08em;margin-top:1px}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-controls select,.header-controls button{
+  padding:6px 12px;background:rgba(15,23,42,0.9);color:var(--text);
+  border:1px solid rgba(148,163,184,0.4);border-radius:999px;font-size:.78rem;font-family:var(--font);
+}
+.header-controls select:focus{border-color:var(--accent)}
+.level-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;
+  border-radius:999px;border:1px solid var(--level-color);
+  background:radial-gradient(circle at top left,color-mix(in srgb,var(--level-color),transparent 75%),transparent 60%),rgba(15,23,42,0.9);
+  font-size:.75rem;color:var(--text);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  box-shadow:0 0 0 1px rgba(30,64,175,0.3),0 0 16px color-mix(in srgb,var(--level-color),transparent 60%);
+}
+.level-dot{
+  width:7px;height:7px;border-radius:999px;background:var(--level-color);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--level-color),transparent 50%),0 0 14px var(--level-color);
+}
+.xp-bar-mini{width:60px;height:4px;background:rgba(15,23,42,0.9);border-radius:2px;border:1px solid rgba(31,41,55,0.5)}
+.xp-bar-mini .fill{height:100%;background:linear-gradient(90deg,var(--level-color),color-mix(in srgb,var(--level-color),#fff 30%));border-radius:2px;transition:width .5s ease}
+
+/* ═══════════════════════════════════════════
+   NAV
+   ═══════════════════════════════════════════ */
+.nav{
+  display:flex;gap:4px;padding:8px 24px;background:rgba(2,6,23,0.8);
+  border-bottom:1px solid var(--border);overflow-x:auto;backdrop-filter:blur(12px);
+}
+.nav-btn{
+  padding:8px 18px;border-radius:999px;font-size:.82rem;font-weight:600;
+  background:transparent;color:var(--text2);white-space:nowrap;border:1px solid transparent;
+}
+.nav-btn.active{
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#fff 25%));
+  color:#052e16;border-color:var(--accent-strong);box-shadow:0 0 16px color-mix(in srgb,var(--accent),transparent 70%);
+}
+.nav-btn:hover:not(.active){background:rgba(15,23,42,0.9);color:var(--text);border-color:rgba(148,163,184,0.3)}
+
+/* ═══════════════════════════════════════════
+   PAGES
+   ═══════════════════════════════════════════ */
+.page{display:none;padding:24px;max-width:1200px;margin:0 auto;animation:fadeIn .4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════
+   HOME
+   ═══════════════════════════════════════════ */
+.hero{text-align:center;padding:50px 20px 30px}
+.hero-logo{width:100px;height:100px;margin:0 auto 16px;border-radius:16px}
+.hero h1{
+  font-size:2.4rem;margin-bottom:8px;letter-spacing:0.06em;text-transform:uppercase;
+  background:linear-gradient(135deg,#10b981,#3b82f6,#a855f7,#ec4899,#10b981);
+  background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;animation:gradientShift 6s ease infinite;
+}
+.hero p{color:var(--text2);font-size:1rem;margin-bottom:30px;letter-spacing:0.04em}
+.level-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.level-card{
+  flex:1;min-width:200px;max-width:300px;padding:24px;
+  background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);text-align:center;
+  cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden;
+}
+.level-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(15,23,42,0.7),transparent 60%);mix-blend-mode:soft-light;
+}
+.level-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.level-card.selected{border-color:var(--level-color);box-shadow:0 0 0 1px var(--level-color),0 0 24px color-mix(in srgb,var(--level-color),transparent 70%)}
+.level-card .lc-icon{font-size:2.2rem;margin-bottom:10px;position:relative;z-index:1}
+.level-card h3{margin-bottom:6px;font-size:1rem;position:relative;z-index:1;letter-spacing:0.06em;text-transform:uppercase}
+.level-card p{color:var(--text2);font-size:.8rem;position:relative;z-index:1}
+.level-card .lc-age{font-size:.7rem;color:var(--text2);margin-top:6px;position:relative;z-index:1;opacity:0.7}
+
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:20px 0}
+.feature-item{
+  padding:20px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);position:relative;overflow:hidden;
+}
+.feature-item::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(15,23,42,0.7),transparent 60%);mix-blend-mode:soft-light;
+}
+.feature-item .fi-icon{font-size:1.5rem;margin-bottom:8px;position:relative;z-index:1}
+.feature-item h4{margin-bottom:4px;font-size:.9rem;position:relative;z-index:1;letter-spacing:0.04em}
+.feature-item p{color:var(--text2);font-size:.8rem;position:relative;z-index:1}
+
+/* ═══════════════════════════════════════════
+   LEARN
+   ═══════════════════════════════════════════ */
+.learn-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;min-height:70vh}
+@media(max-width:900px){.learn-layout{grid-template-columns:1fr}}
+.lesson-sidebar{
+  background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;overflow-y:auto;max-height:80vh;position:relative;overflow-x:hidden;
+}
+.module-title{
+  font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--accent);margin:16px 0 6px;font-weight:700;
+}
+.module-title:first-child{margin-top:0}
+.lesson-item{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  cursor:pointer;font-size:.82rem;color:var(--text2);margin:2px 0;border:1px solid transparent;
+}
+.lesson-item:hover{background:rgba(15,23,42,0.9);color:var(--text);border-color:rgba(148,163,184,0.2)}
+.lesson-item.active{
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#fff 25%));
+  color:#052e16;font-weight:600;border-color:var(--accent-strong);box-shadow:0 0 12px color-mix(in srgb,var(--accent),transparent 70%);
+}
+.lesson-item.completed{color:var(--success)}
+.lesson-item .li-num{
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.7rem;font-weight:700;background:var(--bg3);
+  color:var(--text2);flex-shrink:0;
+}
+.lesson-item.active .li-num{background:var(--bg);color:var(--accent)}
+.lesson-item.completed .li-num{background:var(--success);color:#fff}
+.lesson-content{display:flex;flex-direction:column;gap:16px}
+.lesson-header{
+  padding:20px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);position:relative;overflow:hidden;
+}
+.lesson-header::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(130deg,rgba(34,197,94,0.08),transparent 60%),radial-gradient(circle at 20% 10%,rgba(56,189,248,0.15),transparent 50%);
+  opacity:0.5;mix-blend-mode:soft-light;
+}
+.lesson-header h2{font-size:1.3rem;margin-bottom:6px;position:relative;z-index:1;letter-spacing:0.04em;text-transform:uppercase}
+.lesson-header p{color:var(--text2);font-size:.88rem;position:relative;z-index:1}
+.progress-track{
+  height:4px;background:rgba(15,23,42,0.9);border-radius:2px;margin-top:12px;
+  overflow:hidden;position:relative;z-index:1;border:1px solid rgba(31,41,55,0.5);
+}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent),#fff 25%));border-radius:2px;transition:width .5s ease;box-shadow:0 0 8px color-mix(in srgb,var(--accent),transparent 50%)}
+
+/* Explain panel */
+.explain-panel{
+  padding:16px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);
+  border-left:4px solid var(--accent);position:relative;overflow:hidden;
+}
+.explain-panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(34,197,94,0.06),transparent 60%);
+}
+.explain-panel h4{margin-bottom:8px;color:var(--accent);position:relative;z-index:1}
+.explain-panel p,.explain-panel ul{color:var(--text2);font-size:.86rem;line-height:1.7;position:relative;z-index:1}
+.explain-panel ul{padding-left:20px;margin-top:6px}
+.explain-panel li{margin-bottom:4px}
+
+/* Example boxes */
+.example-box{
+  padding:16px;background:var(--code-bg);border:1px solid var(--code-border);
+  border-radius:var(--radius);margin:8px 0;
+}
+.example-box.bad{border-left:4px solid var(--danger)}
+.example-box.good{border-left:4px solid var(--success)}
+[dir="rtl"] .example-box.bad{border-left:none;border-right:4px solid var(--danger)}
+[dir="rtl"] .example-box.good{border-left:none;border-right:4px solid var(--success)}
+.example-label{font-size:.72rem;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:6px}
+.example-label.bad{color:var(--danger)}
+.example-label.good{color:var(--success)}
+.example-text{font-size:.86rem;line-height:1.6;font-family:var(--mono);color:var(--text)}
+
+/* Try it box */
+.try-box{
+  padding:16px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.try-box h4{margin-bottom:8px;font-size:.9rem;letter-spacing:0.04em}
+.try-box textarea{
+  width:100%;min-height:80px;padding:12px;background:var(--code-bg);border:1px solid var(--code-border);
+  border-radius:8px;color:var(--text);font-family:var(--font);font-size:.86rem;resize:vertical;
+}
+.try-box textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent),transparent 80%)}
+
+/* Quiz */
+.quiz-panel{padding:16px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));border:1px solid var(--border);border-radius:var(--radius)}
+.quiz-panel h4{margin-bottom:12px;letter-spacing:0.04em}
+.quiz-option{
+  display:block;width:100%;text-align:left;padding:10px 14px;margin:4px 0;
+  background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.35);border-radius:999px;
+  color:var(--text);font-size:.82rem;
+}
+[dir="rtl"] .quiz-option{text-align:right}
+.quiz-option:hover{border-color:color-mix(in srgb,var(--accent),transparent 50%);background:rgba(15,23,42,0.95)}
+.quiz-option.correct{border-color:rgba(34,197,94,0.8);background:rgba(34,197,94,.1);box-shadow:0 0 8px rgba(34,197,94,0.15)}
+.quiz-option.wrong{border-color:rgba(249,115,115,0.7);background:rgba(249,115,115,.1)}
+.quiz-result{margin-top:10px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:.82rem}
+.quiz-result.pass{background:rgba(34,197,94,.15);color:#bbf7d0;border:1px solid rgba(34,197,94,0.4)}
+.quiz-result.fail{background:rgba(249,115,115,.15);color:#fca5a5;border:1px solid rgba(249,115,115,0.4)}
+
+/* ═══════════════════════════════════════════
+   LABS
+   ═══════════════════════════════════════════ */
+.labs-filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.labs-filters select{
+  padding:8px 14px;background:rgba(15,23,42,0.9);color:var(--text);
+  border:1px solid rgba(148,163,184,0.4);border-radius:999px;font-size:.82rem;font-family:var(--font);
+}
+.labs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lab-card{
+  padding:20px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden;
+}
+.lab-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(15,23,42,0.7),transparent 60%);mix-blend-mode:soft-light;
+}
+.lab-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.lab-card .lab-icon{font-size:1.8rem;margin-bottom:8px;position:relative;z-index:1}
+.lab-card h4{font-size:.9rem;margin-bottom:4px;position:relative;z-index:1;letter-spacing:0.04em}
+.lab-card p{color:var(--text2);font-size:.8rem;position:relative;z-index:1}
+.lab-card .lab-tags{display:flex;gap:6px;margin-top:10px;position:relative;z-index:1;flex-wrap:wrap}
+.lab-tag{
+  font-size:.68rem;padding:3px 8px;border-radius:999px;
+  border:1px solid rgba(148,163,184,0.4);color:var(--text2);letter-spacing:0.06em;text-transform:uppercase;
+}
+.lab-tag.microbit{border-color:rgba(34,197,94,0.5);color:#bbf7d0}
+.lab-tag.esp32{border-color:rgba(59,130,246,0.5);color:#93c5fd}
+
+/* Lab detail modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;
+  justify-content:center;align-items:flex-start;padding:40px 20px;overflow-y:auto;
+  backdrop-filter:blur(6px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:100%;max-width:800px;background:radial-gradient(circle at top left,rgba(15,23,42,0.98),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);position:relative;animation:fadeIn .3s ease;
+}
+.modal-close{
+  position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;
+  background:rgba(15,23,42,0.9);color:var(--text);border:1px solid rgba(148,163,184,0.4);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+[dir="rtl"] .modal-close{right:auto;left:12px}
+.modal h3{font-size:1.2rem;margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase}
+.modal .lab-desc{color:var(--text2);font-size:.88rem;margin-bottom:16px}
+
+.lab-step{
+  padding:16px;background:var(--code-bg);border:1px solid var(--code-border);
+  border-radius:var(--radius);margin-bottom:12px;
+}
+.lab-step-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.lab-step-num{
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.75rem;font-weight:700;background:var(--accent);color:#052e16;flex-shrink:0;
+}
+.lab-step-title{font-weight:600;font-size:.88rem}
+
+.prompt-preview{
+  padding:14px;background:rgba(15,23,42,0.98);border:1px solid rgba(31,41,55,0.9);
+  border-radius:8px;font-family:var(--mono);font-size:.82rem;line-height:1.6;
+  color:var(--text);white-space:pre-wrap;word-break:break-word;position:relative;
+}
+.copy-btn{
+  position:absolute;top:8px;right:8px;padding:4px 10px;font-size:.7rem;
+  background:rgba(15,23,42,0.9);color:var(--text2);border:1px solid rgba(148,163,184,0.4);
+  border-radius:999px;
+}
+[dir="rtl"] .copy-btn{right:auto;left:8px}
+.copy-btn:hover{background:var(--accent);color:#052e16}
+.hint-reveal{
+  padding:10px 14px;background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.3);
+  border-radius:8px;color:var(--text2);font-size:.82rem;margin-top:8px;cursor:pointer;
+}
+.hint-reveal:hover{border-color:var(--accent)}
+.pro-tip{
+  padding:12px;background:color-mix(in srgb,var(--accent),transparent 90%);
+  border:1px solid color-mix(in srgb,var(--accent),transparent 60%);
+  border-radius:8px;font-size:.84rem;color:var(--text);margin-top:8px;
+}
+
+/* ═══════════════════════════════════════════
+   TOOLS
+   ═══════════════════════════════════════════ */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.tool-card{
+  padding:24px;background:radial-gradient(circle at top left,rgba(15,23,42,0.96),var(--bg));
+  border:1px solid var(--border);border-radius:var(--radius);position:relative;overflow:hidden;
+}
+.tool-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(15,23,42,0.7),transparent 60%);mix-blend-mode:soft-light;
+}
+.tool-card h3{font-size:1rem;margin-bottom:6px;position:relative;z-index:1;letter-spacing:0.04em;text-transform:uppercase}
+.tool-card p{color:var(--text2);font-size:.84rem;position:relative;z-index:1;margin-bottom:12px}
+
+/* Prompt Builder */
+.builder-field{margin-bottom:12px}
+.builder-field label{display:block;font-size:.78rem;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2)}
+.builder-field select,.builder-field input,.builder-field textarea{
+  width:100%;padding:10px 14px;background:var(--code-bg);border:1px solid var(--code-border);
+  border-radius:8px;color:var(--text);font-family:var(--font);font-size:.86rem;
+}
+.builder-field textarea{min-height:60px;resize:vertical}
+.builder-field select:focus,.builder-field input:focus,.builder-field textarea:focus{
+  border-color:var(--accent);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent),transparent 80%);
+}
+.builder-output{
+  padding:16px;background:var(--code-bg);border:1px solid var(--code-border);
+  border-radius:8px;font-family:var(--mono);font-size:.84rem;line-height:1.6;
+  color:var(--text);white-space:pre-wrap;min-height:80px;position:relative;margin-top:12px;
+}
+
+/* Prompt Library */
+.library-filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.lib-filter-btn{
+  padding:6px 14px;border-radius:999px;font-size:.78rem;font-weight:600;
+  background:transparent;color:var(--text2);border:1px solid rgba(148,163,184,0.3);
+}
+.lib-filter-btn.active{background:var(--accent);color:#052e16;border-color:var(--accent)}
+.library-list{display:flex;flex-direction:column;gap:8px;max-height:500px;overflow-y:auto}
+.lib-item{
+  display:flex;align-items:flex-start;gap:12px;padding:12px;
+  background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.2);
+  border-radius:8px;cursor:pointer;
+}
+.lib-item:hover{border-color:var(--accent)}
+.lib-item .li-cat{font-size:1.2rem;flex-shrink:0}
+.lib-item .li-body{flex:1}
+.lib-item .li-title{font-size:.86rem;font-weight:600;margin-bottom:2px}
+.lib-item .li-prompt{font-size:.78rem;color:var(--text2);line-height:1.4}
+.lib-item .li-copy{
+  padding:4px 10px;font-size:.68rem;background:rgba(15,23,42,0.9);color:var(--text2);
+  border:1px solid rgba(148,163,184,0.3);border-radius:999px;flex-shrink:0;align-self:center;
+}
+.lib-item .li-copy:hover{background:var(--accent);color:#052e16}
+
+/* Rater */
+.rater-output{margin-top:12px}
+.rater-stars{font-size:1.5rem;margin-bottom:8px}
+.rater-feedback{font-size:.84rem;color:var(--text2);line-height:1.6}
+.rater-suggestion{
+  padding:10px;background:color-mix(in srgb,var(--accent),transparent 90%);
+  border:1px solid color-mix(in srgb,var(--accent),transparent 60%);
+  border-radius:8px;font-size:.82rem;margin-top:8px;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media(max-width:768px){
+  .header{padding:10px 16px}
+  .nav{padding:6px 16px}
+  .page{padding:16px}
+  .hero h1{font-size:1.8rem}
+  .level-cards{flex-direction:column;align-items:center}
+  .level-card{max-width:100%}
+  .labs-grid{grid-template-columns:1fr}
+  .tools-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Bismillah -->
+<div class="bismillah">بسم الله الرحمن الرحيم</div>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════ -->
+<header class="header">
+  <div class="logo">
+    <img src="icon-512.png" alt="Workshop DIY">
+    <div class="logo-text">
+      <div class="logo-title" id="app-title">Prompt Hero</div>
+      <div class="logo-subtitle" id="app-subtitle">Workshop DIY</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <div class="level-badge" id="level-badge">
+      <div class="level-dot"></div>
+      <span id="level-label">NEWBIE</span>
+      <div class="xp-bar-mini"><div class="fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <select id="lang-select" onchange="setLang(this.value)">
+      <option value="en">EN</option>
+      <option value="fr">FR</option>
+      <option value="ar">AR</option>
+    </select>
+    <select id="theme-select" onchange="setTheme(this.value)">
+      <option value="default">Default</option>
+      <option value="midnight">Midnight</option>
+      <option value="sunrise">Sunrise</option>
+      <option value="synthwave">Synthwave</option>
+      <option value="paper">Paper</option>
+      <option value="arctic">Arctic</option>
+    </select>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     NAV
+     ═══════════════════════════════════════════ -->
+<nav class="nav" id="main-nav">
+  <button class="nav-btn active" onclick="showPage('home')" data-i18n="nav_home">Home</button>
+  <button class="nav-btn" onclick="showPage('learn')" data-i18n="nav_learn">Learn</button>
+  <button class="nav-btn" onclick="showPage('labs')" data-i18n="nav_labs">Labs</button>
+  <button class="nav-btn" onclick="showPage('tools')" data-i18n="nav_tools">Tools</button>
+  <button class="nav-btn" onclick="showPage('library')" data-i18n="nav_library">Library</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HOME PAGE
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <img src="icon-512.png" class="hero-logo" alt="Workshop DIY">
+    <h1 data-i18n="hero_title">Prompt Hero</h1>
+    <p data-i18n="hero_desc">Learn to talk to AI like a pro. Write better prompts, build real projects.</p>
+
+    <div class="level-cards" id="level-cards">
+      <div class="level-card selected" onclick="setLevel('newbie')" data-level-card="newbie">
+        <div class="lc-icon">🌱</div>
+        <h3 data-i18n="level_newbie">Newbie</h3>
+        <p data-i18n="level_newbie_desc">Start here. Learn the basics of talking to AI.</p>
+        <div class="lc-age" data-i18n="level_newbie_age">Ages 7–9</div>
+      </div>
+      <div class="level-card" onclick="setLevel('explorer')" data-level-card="explorer">
+        <div class="lc-icon">🧭</div>
+        <h3 data-i18n="level_explorer">Explorer</h3>
+        <p data-i18n="level_explorer_desc">Go deeper. Roles, formats, and real projects.</p>
+        <div class="lc-age" data-i18n="level_explorer_age">Ages 10–12</div>
+      </div>
+      <div class="level-card" onclick="setLevel('advanced')" data-level-card="advanced">
+        <div class="lc-icon">🚀</div>
+        <h3 data-i18n="level_advanced">Advanced</h3>
+        <p data-i18n="level_advanced_desc">Master prompt engineering. System prompts, chaining, debugging.</p>
+        <div class="lc-age" data-i18n="level_advanced_age">Ages 13+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-item">
+      <div class="fi-icon">📖</div>
+      <h4 data-i18n="feat_learn">Interactive Lessons</h4>
+      <p data-i18n="feat_learn_desc">Step-by-step tutorials with examples and quizzes</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🧪</div>
+      <h4 data-i18n="feat_labs">Hardware Labs</h4>
+      <p data-i18n="feat_labs_desc">Learn to prompt AI for micro:bit and ESP32 code</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">🔧</div>
+      <h4 data-i18n="feat_tools">Prompt Builder</h4>
+      <p data-i18n="feat_tools_desc">Build prompts step by step with guided fields</p>
+    </div>
+    <div class="feature-item">
+      <div class="fi-icon">📚</div>
+      <h4 data-i18n="feat_library">Prompt Library</h4>
+      <p data-i18n="feat_library_desc">50+ ready-made prompts sorted by category</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LEARN PAGE
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-learn">
+  <div class="learn-layout">
+    <div class="lesson-sidebar" id="lesson-sidebar"></div>
+    <div class="lesson-content" id="lesson-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LABS PAGE
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-labs">
+  <div class="labs-filters">
+    <select id="labs-platform" onchange="filterLabs()">
+      <option value="all" data-i18n="labs_all">All Platforms</option>
+      <option value="microbit">micro:bit</option>
+      <option value="esp32">ESP32</option>
+    </select>
+    <select id="labs-level-filter" onchange="filterLabs()">
+      <option value="all" data-i18n="labs_all_levels">All Levels</option>
+      <option value="newbie" data-i18n="level_newbie">Newbie</option>
+      <option value="explorer" data-i18n="level_explorer">Explorer</option>
+      <option value="advanced" data-i18n="level_advanced">Advanced</option>
+    </select>
+  </div>
+  <div class="labs-grid" id="labs-grid"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOOLS PAGE
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-tools">
+  <div class="tools-grid">
+    <!-- Prompt Builder -->
+    <div class="tool-card">
+      <h3 data-i18n="tool_builder">Prompt Builder</h3>
+      <p data-i18n="tool_builder_desc">Build a prompt step by step</p>
+      <div class="builder-field">
+        <label data-i18n="builder_topic">Topic</label>
+        <input type="text" id="builder-topic" data-i18n-ph="builder_topic_ph" placeholder="e.g. LED blinking pattern">
+      </div>
+      <div class="builder-field">
+        <label data-i18n="builder_role">Role</label>
+        <select id="builder-role">
+          <option value="" data-i18n="builder_role_none">None</option>
+          <option value="teacher" data-i18n="builder_role_teacher">Teacher</option>
+          <option value="engineer" data-i18n="builder_role_engineer">Engineer</option>
+          <option value="scientist" data-i18n="builder_role_scientist">Scientist</option>
+          <option value="friend" data-i18n="builder_role_friend">Helpful Friend</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label data-i18n="builder_format">Output Format</label>
+        <select id="builder-format">
+          <option value="steps" data-i18n="builder_format_steps">Step-by-step</option>
+          <option value="code" data-i18n="builder_format_code">Code</option>
+          <option value="list" data-i18n="builder_format_list">List</option>
+          <option value="explain" data-i18n="builder_format_explain">Explanation</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label data-i18n="builder_platform">Platform (optional)</label>
+        <select id="builder-platform">
+          <option value="" data-i18n="builder_platform_none">None</option>
+          <option value="microbit">micro:bit (MicroPython)</option>
+          <option value="esp32">ESP32 (Arduino C++)</option>
+          <option value="python">Python</option>
+          <option value="scratch">Scratch</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label data-i18n="builder_extra">Extra Details</label>
+        <textarea id="builder-extra" rows="2" data-i18n-ph="builder_extra_ph" placeholder="Any extra context..."></textarea>
+      </div>
+      <button class="btn" onclick="buildPrompt()" data-i18n="builder_generate">Generate Prompt</button>
+      <div class="builder-output" id="builder-output" style="display:none"></div>
+    </div>
+
+    <!-- Prompt Rater -->
+    <div class="tool-card">
+      <h3 data-i18n="tool_rater">Prompt Rater</h3>
+      <p data-i18n="tool_rater_desc">Paste any prompt and get a score with tips</p>
+      <div class="builder-field">
+        <label data-i18n="rater_paste">Your Prompt</label>
+        <textarea id="rater-input" rows="4" data-i18n-ph="rater_paste_ph" placeholder="Paste or type a prompt here..."></textarea>
+      </div>
+      <button class="btn" onclick="ratePrompt()" data-i18n="rater_rate">Rate My Prompt</button>
+      <div class="rater-output" id="rater-output" style="display:none">
+        <div class="rater-stars" id="rater-stars"></div>
+        <div class="rater-feedback" id="rater-feedback"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LIBRARY PAGE
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-library">
+  <div class="library-filters" id="library-filters"></div>
+  <div class="library-list" id="library-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LAB DETAIL MODAL
+     ═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="lab-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLabModal()">✕</button>
+    <div id="lab-modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentLang = 'en';
+let currentLevel = 'newbie';
+let currentPage = 'home';
+let currentLesson = 0;
+let completedLessons = new Set();
+let xp = 0;
+
+// ═══════════════════════════════════════════
+// TRANSLATIONS
+// ═══════════════════════════════════════════
+const i18n = {
+  en: {
+    nav_home:'Home', nav_learn:'Learn', nav_labs:'Labs', nav_tools:'Tools', nav_library:'Library',
+    hero_title:'Prompt Hero', hero_desc:'Learn to talk to AI like a pro. Write better prompts, build real projects.',
+    level_newbie:'Newbie', level_explorer:'Explorer', level_advanced:'Advanced',
+    level_newbie_desc:'Start here. Learn the basics of talking to AI.',
+    level_explorer_desc:'Go deeper. Roles, formats, and real projects.',
+    level_advanced_desc:'Master prompt engineering. System prompts, chaining, debugging.',
+    level_newbie_age:'Ages 7–9', level_explorer_age:'Ages 10–12', level_advanced_age:'Ages 13+',
+    feat_learn:'Interactive Lessons', feat_learn_desc:'Step-by-step tutorials with examples and quizzes',
+    feat_labs:'Hardware Labs', feat_labs_desc:'Learn to prompt AI for micro:bit and ESP32 code',
+    feat_tools:'Prompt Builder', feat_tools_desc:'Build prompts step by step with guided fields',
+    feat_library:'Prompt Library', feat_library_desc:'50+ ready-made prompts sorted by category',
+    labs_all:'All Platforms', labs_all_levels:'All Levels',
+    tool_builder:'Prompt Builder', tool_builder_desc:'Build a prompt step by step',
+    builder_topic:'Topic', builder_topic_ph:'e.g. LED blinking pattern',
+    builder_role:'Role', builder_role_none:'None', builder_role_teacher:'Teacher',
+    builder_role_engineer:'Engineer', builder_role_scientist:'Scientist', builder_role_friend:'Helpful Friend',
+    builder_format:'Output Format', builder_format_steps:'Step-by-step', builder_format_code:'Code',
+    builder_format_list:'List', builder_format_explain:'Explanation',
+    builder_platform:'Platform (optional)', builder_platform_none:'None',
+    builder_extra:'Extra Details', builder_extra_ph:'Any extra context...',
+    builder_generate:'Generate Prompt',
+    tool_rater:'Prompt Rater', tool_rater_desc:'Paste any prompt and get a score with tips',
+    rater_paste:'Your Prompt', rater_paste_ph:'Paste or type a prompt here...',
+    rater_rate:'Rate My Prompt',
+    copied:'Copied!', copy:'Copy',
+    try_it:'Try it yourself', quiz_title:'Quick Check',
+    bad_prompt:'Weak Prompt', good_prompt:'Strong Prompt',
+    mission:'Mission', hint:'Hint', pro_tip:'Pro Tip',
+    lab_try:'Write your prompt first', lab_bad:'See what a weak prompt gives',
+    lab_good:'See the ideal prompt', lab_why:'Why this works',
+    show_hint:'Show hint', show_answer:'Show answer',
+    cat_all:'All', cat_school:'School', cat_code:'Code', cat_creative:'Creative',
+    cat_science:'Science', cat_microbit:'micro:bit', cat_esp32:'ESP32', cat_fun:'Fun',
+    rater_missing_specific:'Be more specific about what you want',
+    rater_missing_context:'Add context about who you are or what this is for',
+    rater_missing_format:'Specify an output format (list, code, steps, etc.)',
+    rater_missing_role:'Try assigning a role to the AI',
+    rater_good:'Your prompt is clear and well-structured!',
+    rater_great:'Excellent prompt! Very specific with good context.',
+    module_basics:'Basics', module_intermediate:'Intermediate', module_advanced:'Advanced',
+  },
+  fr: {
+    nav_home:'Accueil', nav_learn:'Apprendre', nav_labs:'Labos', nav_tools:'Outils', nav_library:'Bibliothèque',
+    hero_title:'Prompt Hero', hero_desc:'Apprends à parler à l\'IA comme un pro. Écris de meilleurs prompts, construis de vrais projets.',
+    level_newbie:'Débutant', level_explorer:'Explorateur', level_advanced:'Avancé',
+    level_newbie_desc:'Commence ici. Apprends les bases pour parler à l\'IA.',
+    level_explorer_desc:'Va plus loin. Rôles, formats et vrais projets.',
+    level_advanced_desc:'Maîtrise le prompt engineering. Prompts système, chaînage, débogage.',
+    level_newbie_age:'7–9 ans', level_explorer_age:'10–12 ans', level_advanced_age:'13+ ans',
+    feat_learn:'Leçons interactives', feat_learn_desc:'Tutoriels pas-à-pas avec exemples et quiz',
+    feat_labs:'Labos Hardware', feat_labs_desc:'Apprends à prompter l\'IA pour le code micro:bit et ESP32',
+    feat_tools:'Constructeur de Prompts', feat_tools_desc:'Construis des prompts étape par étape',
+    feat_library:'Bibliothèque de Prompts', feat_library_desc:'50+ prompts prêts à l\'emploi par catégorie',
+    labs_all:'Toutes les plateformes', labs_all_levels:'Tous les niveaux',
+    tool_builder:'Constructeur de Prompts', tool_builder_desc:'Construis un prompt étape par étape',
+    builder_topic:'Sujet', builder_topic_ph:'ex: patron de clignotement LED',
+    builder_role:'Rôle', builder_role_none:'Aucun', builder_role_teacher:'Professeur',
+    builder_role_engineer:'Ingénieur', builder_role_scientist:'Scientifique', builder_role_friend:'Ami serviable',
+    builder_format:'Format de sortie', builder_format_steps:'Étape par étape', builder_format_code:'Code',
+    builder_format_list:'Liste', builder_format_explain:'Explication',
+    builder_platform:'Plateforme (optionnel)', builder_platform_none:'Aucune',
+    builder_extra:'Détails supplémentaires', builder_extra_ph:'Contexte supplémentaire...',
+    builder_generate:'Générer le Prompt',
+    tool_rater:'Évaluateur de Prompts', tool_rater_desc:'Colle n\'importe quel prompt et obtiens un score',
+    rater_paste:'Ton Prompt', rater_paste_ph:'Colle ou tape un prompt ici...',
+    rater_rate:'Évaluer mon Prompt',
+    copied:'Copié !', copy:'Copier',
+    try_it:'Essaie toi-même', quiz_title:'Vérification rapide',
+    bad_prompt:'Prompt faible', good_prompt:'Prompt fort',
+    mission:'Mission', hint:'Indice', pro_tip:'Astuce Pro',
+    lab_try:'Écris ton prompt d\'abord', lab_bad:'Voir ce qu\'un mauvais prompt donne',
+    lab_good:'Voir le prompt idéal', lab_why:'Pourquoi ça marche',
+    show_hint:'Voir l\'indice', show_answer:'Voir la réponse',
+    cat_all:'Tous', cat_school:'École', cat_code:'Code', cat_creative:'Créatif',
+    cat_science:'Science', cat_microbit:'micro:bit', cat_esp32:'ESP32', cat_fun:'Fun',
+    rater_missing_specific:'Sois plus précis sur ce que tu veux',
+    rater_missing_context:'Ajoute du contexte sur qui tu es ou à quoi ça sert',
+    rater_missing_format:'Précise un format de sortie (liste, code, étapes, etc.)',
+    rater_missing_role:'Essaie d\'assigner un rôle à l\'IA',
+    rater_good:'Ton prompt est clair et bien structuré !',
+    rater_great:'Excellent prompt ! Très spécifique avec un bon contexte.',
+    module_basics:'Les bases', module_intermediate:'Intermédiaire', module_advanced:'Avancé',
+  },
+  ar: {
+    nav_home:'الرئيسية', nav_learn:'تعلّم', nav_labs:'المختبرات', nav_tools:'الأدوات', nav_library:'المكتبة',
+    hero_title:'بطل البرومبت', hero_desc:'تعلّم كيف تتحدث مع الذكاء الاصطناعي كالمحترفين. اكتب برومبتات أفضل، وابنِ مشاريع حقيقية.',
+    level_newbie:'مبتدئ', level_explorer:'مستكشف', level_advanced:'متقدم',
+    level_newbie_desc:'ابدأ هنا. تعلّم أساسيات التحدث مع الذكاء الاصطناعي.',
+    level_explorer_desc:'تعمّق أكثر. الأدوار، الصيغ، والمشاريع الحقيقية.',
+    level_advanced_desc:'أتقن هندسة البرومبت. برومبتات النظام، التسلسل، تصحيح الأخطاء.',
+    level_newbie_age:'٧–٩ سنوات', level_explorer_age:'١٠–١٢ سنة', level_advanced_age:'١٣+ سنة',
+    feat_learn:'دروس تفاعلية', feat_learn_desc:'شروحات خطوة بخطوة مع أمثلة واختبارات',
+    feat_labs:'مختبرات الأجهزة', feat_labs_desc:'تعلّم كتابة برومبتات لكود micro:bit و ESP32',
+    feat_tools:'مُنشئ البرومبت', feat_tools_desc:'ابنِ برومبتات خطوة بخطوة مع حقول موجّهة',
+    feat_library:'مكتبة البرومبتات', feat_library_desc:'أكثر من ٥٠ برومبت جاهز مصنّف حسب الفئة',
+    labs_all:'جميع المنصات', labs_all_levels:'جميع المستويات',
+    tool_builder:'مُنشئ البرومبت', tool_builder_desc:'ابنِ برومبت خطوة بخطوة',
+    builder_topic:'الموضوع', builder_topic_ph:'مثال: نمط وميض LED',
+    builder_role:'الدور', builder_role_none:'بدون', builder_role_teacher:'معلم',
+    builder_role_engineer:'مهندس', builder_role_scientist:'عالم', builder_role_friend:'صديق مساعد',
+    builder_format:'صيغة الإخراج', builder_format_steps:'خطوة بخطوة', builder_format_code:'كود',
+    builder_format_list:'قائمة', builder_format_explain:'شرح',
+    builder_platform:'المنصة (اختياري)', builder_platform_none:'بدون',
+    builder_extra:'تفاصيل إضافية', builder_extra_ph:'أي سياق إضافي...',
+    builder_generate:'إنشاء البرومبت',
+    tool_rater:'مُقيّم البرومبت', tool_rater_desc:'الصق أي برومبت واحصل على تقييم مع نصائح',
+    rater_paste:'البرومبت الخاص بك', rater_paste_ph:'الصق أو اكتب برومبت هنا...',
+    rater_rate:'قيّم البرومبت',
+    copied:'تم النسخ!', copy:'نسخ',
+    try_it:'جرّب بنفسك', quiz_title:'فحص سريع',
+    bad_prompt:'برومبت ضعيف', good_prompt:'برومبت قوي',
+    mission:'المهمة', hint:'تلميح', pro_tip:'نصيحة احترافية',
+    lab_try:'اكتب البرومبت الخاص بك أولاً', lab_bad:'شاهد ما ينتجه البرومبت الضعيف',
+    lab_good:'شاهد البرومبت المثالي', lab_why:'لماذا ينجح هذا',
+    show_hint:'أظهر التلميح', show_answer:'أظهر الإجابة',
+    cat_all:'الكل', cat_school:'المدرسة', cat_code:'البرمجة', cat_creative:'إبداعي',
+    cat_science:'العلوم', cat_microbit:'micro:bit', cat_esp32:'ESP32', cat_fun:'مرح',
+    rater_missing_specific:'كن أكثر تحديداً فيما تريد',
+    rater_missing_context:'أضف سياقاً عن هويتك أو الغرض',
+    rater_missing_format:'حدد صيغة الإخراج (قائمة، كود، خطوات، إلخ)',
+    rater_missing_role:'جرّب تعيين دور للذكاء الاصطناعي',
+    rater_good:'البرومبت واضح ومنظم جيداً!',
+    rater_great:'برومبت ممتاز! محدد جداً مع سياق جيد.',
+    module_basics:'الأساسيات', module_intermediate:'متوسط', module_advanced:'متقدم',
+  }
+};
+
+function t(key){ return (i18n[currentLang] && i18n[currentLang][key]) || i18n.en[key] || key; }
+
+// ═══════════════════════════════════════════
+// LESSONS DATA
+// ═══════════════════════════════════════════
+const lessons = {
+  en: [
+    // NEWBIE
+    {module:'basics', level:'newbie', title:'What is AI?', desc:'AI is like a super-smart assistant that reads text and writes back. It does not think like you — it predicts what words come next based on patterns.',
+      explain:'When you type something to AI (a "prompt"), it reads your words and generates a response. The better your prompt, the better the answer.',
+      bad:{label:'Tell me about dogs', text:'Tell me about dogs'},
+      good:{label:'Tell me 5 fun facts about golden retrievers that a 9-year-old would find interesting', text:'Tell me 5 fun facts about golden retrievers that a 9-year-old would find interesting'},
+      quiz:{q:'Which prompt will give a better answer?', opts:['Tell me stuff','Tell me 3 interesting facts about volcanoes for my school report'], answer:1}},
+    {module:'basics', level:'newbie', title:'Be Specific', desc:'The #1 rule: say exactly what you want. Imagine ordering pizza — "food please" vs "a medium pepperoni pizza with extra cheese".',
+      explain:'Specific prompts get specific answers. Vague prompts get vague answers. Always include: what you want, how much, and what style.',
+      bad:{label:'Help me with math', text:'Help me with math'},
+      good:{label:'Explain how to multiply 2-digit numbers with an example. I am in 4th grade.', text:'Explain how to multiply 2-digit numbers with an example. I am in 4th grade.'},
+      quiz:{q:'Which is more specific?', opts:['Write something cool','Write a 4-line poem about a robot who loves cooking'], answer:1}},
+    {module:'basics', level:'newbie', title:'Give Context', desc:'Tell the AI who you are and why you need help. This helps it give you the right level of answer.',
+      explain:'Context = background info. "I am 10 years old and doing a school project about space" helps AI adjust its language and depth.',
+      bad:{label:'What is gravity?', text:'What is gravity?'},
+      good:{label:'I am 10 years old. Explain gravity to me like I have never heard of it. Use a simple example.', text:'I am 10 years old. Explain gravity to me like I have never heard of it. Use a simple example.'},
+      quiz:{q:'Which prompt gives the AI better context?', opts:['What is photosynthesis?','I am in 5th grade doing a science poster. Explain photosynthesis simply with an analogy.'], answer:1}},
+    {module:'basics', level:'newbie', title:'Ask for a Format', desc:'Tell the AI HOW you want the answer: a list, steps, a story, a table, code — be clear!',
+      explain:'AI can give the same info in many formats. If you say "give me a numbered list", you get a numbered list. If you say nothing, you get whatever the AI guesses.',
+      bad:{label:'Tell me about planets', text:'Tell me about planets'},
+      good:{label:'Give me a table with the 8 planets, their size, and one fun fact each.', text:'Give me a table with the 8 planets, their size, and one fun fact each.'},
+      quiz:{q:'Which asks for a clear format?', opts:['Tell me about animals','List the top 5 fastest animals with their speed in km/h'], answer:1}},
+    {module:'basics', level:'newbie', title:'Try Again (Iterate!)', desc:'If the answer is not right, do not give up! Change your prompt. Add more detail. Ask the AI to fix specific parts.',
+      explain:'Iteration means improving step by step. Professional prompt engineers rarely get it perfect on the first try. Each attempt teaches you something.',
+      bad:{label:'That was bad, try again', text:'That was bad, try again'},
+      good:{label:'The explanation was too complicated. Rewrite it simpler, for a 9-year-old, using a sports analogy.', text:'The explanation was too complicated. Rewrite it simpler, for a 9-year-old, using a sports analogy.'},
+      quiz:{q:'Which is a better way to iterate?', opts:['Do it again','The code had an error on line 3. The LED should blink twice, not once. Fix only that part.'], answer:1}},
+    // EXPLORER
+    {module:'intermediate', level:'explorer', title:'Assign a Role', desc:'Tell the AI to "act as" someone. This changes the style and expertise of the answer dramatically.',
+      explain:'Roles shape the response. "Act as a patient teacher" gives simple explanations. "Act as a senior engineer" gives technical depth. Choose the role that matches your need.',
+      bad:{label:'How do circuits work?', text:'How do circuits work?'},
+      good:{label:'Act as a friendly electronics teacher. Explain how a simple LED circuit works to a 12-year-old using a water pipe analogy.', text:'Act as a friendly electronics teacher. Explain how a simple LED circuit works to a 12-year-old using a water pipe analogy.'},
+      quiz:{q:'Which role would help for a school project on ancient Egypt?', opts:['Act as a comedian','Act as a history professor who explains things to kids'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Show Examples', desc:'Give the AI an example of what you want. This is called "few-shot prompting" and it works incredibly well.',
+      explain:'When you show the AI one or two examples of the output you expect, it understands exactly what pattern to follow. This is one of the most powerful techniques.',
+      bad:{label:'Write fun facts', text:'Write fun facts'},
+      good:{label:'Write fun facts in this format:\n"Did you know? [fact]. That means [why it matters]!"\nExample: "Did you know? Octopuses have 3 hearts. That means they have extra backup systems!"\nNow write 5 more like this about space.', text:'Write fun facts in this format:\n"Did you know? [fact]. That means [why it matters]!"\nExample: "Did you know? Octopuses have 3 hearts. That means they have extra backup systems!"\nNow write 5 more like this about space.'},
+      quiz:{q:'Why do examples help?', opts:['They make the prompt longer','They show the AI the exact pattern you want'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Chain Your Prompts', desc:'Break big tasks into smaller steps. Ask the AI one thing at a time, then build on each answer.',
+      explain:'Instead of one giant prompt, send a series: first outline, then detail, then refine. Each step uses the previous answer as context.',
+      bad:{label:'Write me a complete app', text:'Write me a complete app'},
+      good:{label:'Step 1: "List the 5 main features needed for a to-do list app."\nStep 2: "Now write the HTML structure for feature #1."\nStep 3: "Add CSS to make it look modern."', text:'Step 1 → Step 2 → Step 3 (build on each answer)'},
+      quiz:{q:'When should you chain prompts?', opts:['Always, even for simple questions','When the task is complex and has multiple parts'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Set Constraints', desc:'Tell the AI what NOT to do. Constraints are just as important as instructions.',
+      explain:'Constraints prevent unwanted results. "Do not use technical jargon", "Keep it under 100 words", "Use only Python standard library" — these guide the AI precisely.',
+      bad:{label:'Explain machine learning', text:'Explain machine learning'},
+      good:{label:'Explain machine learning in exactly 3 sentences. Do not use any technical words. Use a cooking analogy.', text:'Explain machine learning in exactly 3 sentences. Do not use any technical words. Use a cooking analogy.'},
+      quiz:{q:'Which constraint is most useful for a school report?', opts:['"Make it good"','"Keep it under 200 words, use simple language, include 2 examples"'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Prompt for Code', desc:'When asking AI to write code, specify: language, platform, what the code should do, and any libraries.',
+      explain:'Good code prompts include: programming language, target platform, input/output description, error handling, and comments. The more detail, the better the code.',
+      bad:{label:'Write code for LED', text:'Write code for LED'},
+      good:{label:'Write MicroPython code for micro:bit that:\n- Blinks the center LED (2,2) on and off\n- Uses a 500ms interval\n- Runs in a loop\n- Include comments explaining each line', text:'Write MicroPython code for micro:bit that:\n- Blinks the center LED (2,2) on and off\n- Uses a 500ms interval\n- Runs in a loop\n- Include comments explaining each line'},
+      quiz:{q:'What makes a good code prompt?', opts:['Just name the language','Language + platform + behavior + constraints + comments'], answer:1}},
+    // ADVANCED
+    {module:'advanced', level:'advanced', title:'System Prompts', desc:'System prompts set the AI\'s behavior before any conversation. They define personality, rules, and scope.',
+      explain:'A system prompt is like programming the AI\'s personality. It runs before your message and shapes every response. Professional apps all use system prompts.',
+      bad:{label:'Be helpful', text:'Be helpful'},
+      good:{label:'System: You are a micro:bit coding assistant for kids ages 10-14. Always use MicroPython. Explain every code block with comments. If the kid asks for something dangerous, politely redirect. Keep explanations under 150 words.', text:'[System prompt that sets role, constraints, audience, and safety rules]'},
+      quiz:{q:'Where does a system prompt go?', opts:['After your question','Before any user messages, to set behavior rules'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Few-Shot Mastery', desc:'Advanced few-shot: give multiple examples with increasing complexity to teach the AI your exact pattern.',
+      explain:'Professional few-shot means: 2-3 examples showing input→output pairs. The AI learns the pattern and applies it to new inputs. This works for code generation, formatting, and analysis.',
+      bad:{label:'One vague example', text:'Here is an example. Now do more.'},
+      good:{label:'Given a sensor name, write an ESP32 function.\n\nInput: "temperature DHT11"\nOutput: float readTemp() { DHT dht(4, DHT11); dht.begin(); return dht.readTemperature(); }\n\nInput: "light LDR"\nOutput: int readLight() { return analogRead(34); }\n\nInput: "distance HC-SR04"\nOutput:', text:'[3 input→output examples, then a new input for AI to complete]'},
+      quiz:{q:'How many examples is ideal for few-shot?', opts:['1','2-3 with variety'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Debugging AI Output', desc:'When AI code does not work, do not start over. Show the error, explain what happened, and ask for a targeted fix.',
+      explain:'Effective debugging prompts include: the code that failed, the exact error message, what you expected to happen, and what actually happened. Ask for explanation of the fix.',
+      bad:{label:'It does not work fix it', text:'It does not work fix it'},
+      good:{label:'This ESP32 code gives "Guru Meditation Error" when calling WiFi.begin():\n[paste code]\nError: LoadProhibited at 0x400d1234\nExpected: connect to WiFi\nActual: crashes on boot\nFix the issue and explain what was wrong.', text:'[Code + error + expected + actual + request for explanation]'},
+      quiz:{q:'What should you include when debugging with AI?', opts:['Just say "it broke"','Code, error message, expected behavior, actual behavior'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Prompt Chaining for Projects', desc:'Build complete projects by chaining prompts: architecture → code → test → document → deploy.',
+      explain:'Professional workflow: 1) Ask for architecture/plan 2) Generate code module by module 3) Ask for test cases 4) Generate documentation 5) Ask for deployment steps. Each step builds on the last.',
+      bad:{label:'Build me a weather station', text:'Build me a weather station'},
+      good:{label:'Prompt 1: "Design the architecture for an ESP32 weather station with DHT22 and BMP280. List all components and connections."\nPrompt 2: "Write the sensor reading module based on that architecture."\nPrompt 3: "Add WiFi and MQTT publishing."\nPrompt 4: "Write test procedures for each sensor."', text:'[4-step chain: design → code → integrate → test]'},
+      quiz:{q:'What is the first step in a chained project?', opts:['Write all the code at once','Ask for architecture/design first'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Prompt Security', desc:'Never put passwords, API keys, or personal information in prompts. Learn safe prompting practices.',
+      explain:'AI services may log or train on your prompts. Never share: passwords, API keys, home address, school name with location, full names of family members. Use placeholders like [YOUR_API_KEY] instead.',
+      bad:{label:'Here is my WiFi password: abc123 connect to it', text:'Here is my WiFi password: abc123, connect to it'},
+      good:{label:'Write ESP32 code to connect to WiFi. Use placeholder constants:\nconst char* ssid = "YOUR_SSID";\nconst char* pass = "YOUR_PASSWORD";\nI will replace them later.', text:'[Uses placeholders, never real credentials]'},
+      quiz:{q:'What should you NEVER put in a prompt?', opts:['Code examples','Passwords and API keys'], answer:1}},
+  ],
+  fr: [
+    {module:'basics', level:'newbie', title:'Qu\'est-ce que l\'IA ?', desc:'L\'IA est comme un assistant super intelligent qui lit du texte et répond. Il ne pense pas comme toi — il prédit les mots suivants.',
+      explain:'Quand tu écris quelque chose à l\'IA (un "prompt"), elle lit tes mots et génère une réponse. Meilleur est ton prompt, meilleure est la réponse.',
+      bad:{label:'Parle-moi des chiens', text:'Parle-moi des chiens'},
+      good:{label:'Donne-moi 5 faits amusants sur les golden retrievers qu\'un enfant de 9 ans trouverait intéressants', text:'Donne-moi 5 faits amusants sur les golden retrievers qu\'un enfant de 9 ans trouverait intéressants'},
+      quiz:{q:'Quel prompt donnera une meilleure réponse ?', opts:['Dis-moi des trucs','Dis-moi 3 faits intéressants sur les volcans pour mon exposé'], answer:1}},
+    {module:'basics', level:'newbie', title:'Sois Précis', desc:'La règle n°1 : dis exactement ce que tu veux. Comme commander une pizza — "de la nourriture" vs "une pizza pepperoni moyenne avec extra fromage".',
+      explain:'Des prompts précis donnent des réponses précises. Des prompts vagues donnent des réponses vagues.',
+      bad:{label:'Aide-moi en maths', text:'Aide-moi en maths'},
+      good:{label:'Explique comment multiplier des nombres à 2 chiffres avec un exemple. Je suis en CM1.', text:'Explique comment multiplier des nombres à 2 chiffres avec un exemple. Je suis en CM1.'},
+      quiz:{q:'Lequel est plus précis ?', opts:['Écris quelque chose de cool','Écris un poème de 4 lignes sur un robot qui aime cuisiner'], answer:1}},
+    {module:'basics', level:'newbie', title:'Donne du Contexte', desc:'Dis à l\'IA qui tu es et pourquoi tu as besoin d\'aide.',
+      explain:'Le contexte = informations de base. "J\'ai 10 ans et je fais un projet scolaire sur l\'espace" aide l\'IA à adapter son langage.',
+      bad:{label:'C\'est quoi la gravité ?', text:'C\'est quoi la gravité ?'},
+      good:{label:'J\'ai 10 ans. Explique-moi la gravité comme si je n\'en avais jamais entendu parler. Utilise un exemple simple.', text:'J\'ai 10 ans. Explique-moi la gravité comme si je n\'en avais jamais entendu parler.'},
+      quiz:{q:'Quel prompt donne un meilleur contexte ?', opts:['C\'est quoi la photosynthèse ?','Je suis en CM2 et je fais une affiche de sciences. Explique la photosynthèse simplement.'], answer:1}},
+    {module:'basics', level:'newbie', title:'Demande un Format', desc:'Dis à l\'IA COMMENT tu veux la réponse : une liste, des étapes, une histoire, un tableau, du code.',
+      explain:'L\'IA peut donner la même info en plusieurs formats. Si tu dis "donne-moi une liste numérotée", tu obtiens une liste numérotée.',
+      bad:{label:'Parle-moi des planètes', text:'Parle-moi des planètes'},
+      good:{label:'Donne-moi un tableau avec les 8 planètes, leur taille et un fait amusant chacune.', text:'Donne-moi un tableau avec les 8 planètes, leur taille et un fait amusant chacune.'},
+      quiz:{q:'Lequel demande un format clair ?', opts:['Parle-moi des animaux','Liste les 5 animaux les plus rapides avec leur vitesse en km/h'], answer:1}},
+    {module:'basics', level:'newbie', title:'Réessaie (Itère !)', desc:'Si la réponse n\'est pas bonne, n\'abandonne pas ! Modifie ton prompt. Ajoute plus de détails.',
+      explain:'L\'itération signifie s\'améliorer étape par étape. Les professionnels n\'obtiennent presque jamais un résultat parfait du premier coup.',
+      bad:{label:'C\'était nul, refais', text:'C\'était nul, refais'},
+      good:{label:'L\'explication était trop compliquée. Réécris-la plus simplement, pour un enfant de 9 ans, avec une analogie sportive.', text:'L\'explication était trop compliquée. Réécris-la plus simplement.'},
+      quiz:{q:'Quelle est la meilleure façon d\'itérer ?', opts:['Refais','Le code a une erreur ligne 3. La LED devrait clignoter deux fois, pas une. Corrige seulement ça.'], answer:1}},
+    // EXPLORER
+    {module:'intermediate', level:'explorer', title:'Assigne un Rôle', desc:'Dis à l\'IA d\'"agir comme" quelqu\'un. Ça change le style et l\'expertise de la réponse.',
+      explain:'Les rôles façonnent la réponse. "Agis comme un professeur patient" donne des explications simples. "Agis comme un ingénieur senior" donne de la profondeur technique.',
+      bad:{label:'Comment marchent les circuits ?', text:'Comment marchent les circuits ?'},
+      good:{label:'Agis comme un professeur d\'électronique sympathique. Explique comment un circuit LED simple fonctionne à un enfant de 12 ans avec une analogie de tuyau d\'eau.', text:'Agis comme un professeur d\'électronique sympathique.'},
+      quiz:{q:'Quel rôle aiderait pour un projet sur l\'Égypte ancienne ?', opts:['Agis comme un comédien','Agis comme un professeur d\'histoire qui explique aux enfants'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Montre des Exemples', desc:'Donne à l\'IA un exemple de ce que tu veux. C\'est le "few-shot prompting".',
+      explain:'Quand tu montres à l\'IA un ou deux exemples du résultat attendu, elle comprend exactement le patron à suivre.',
+      bad:{label:'Écris des faits amusants', text:'Écris des faits amusants'},
+      good:{label:'Écris des faits amusants dans ce format :\n"Savais-tu ? [fait]. Ça veut dire que [pourquoi c\'est important] !"\nExemple : "Savais-tu ? Les pieuvres ont 3 cœurs. Ça veut dire qu\'elles ont des systèmes de secours !"\nÉcris 5 de plus sur l\'espace.', text:'Écris des faits amusants dans ce format avec un exemple.'},
+      quiz:{q:'Pourquoi les exemples aident ?', opts:['Ils rendent le prompt plus long','Ils montrent à l\'IA le patron exact que tu veux'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Enchaîne tes Prompts', desc:'Découpe les grandes tâches en étapes. Demande une chose à la fois, puis construis sur chaque réponse.',
+      explain:'Au lieu d\'un seul prompt géant, envoie une série : d\'abord le plan, puis le détail, puis l\'affinage.',
+      bad:{label:'Écris-moi une appli complète', text:'Écris-moi une appli complète'},
+      good:{label:'Étape 1 : "Liste les 5 fonctionnalités principales pour une appli de liste de tâches."\nÉtape 2 : "Écris le HTML pour la fonctionnalité #1."', text:'Étape 1 → Étape 2 → Étape 3'},
+      quiz:{q:'Quand enchaîner les prompts ?', opts:['Toujours','Quand la tâche est complexe avec plusieurs parties'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Définis des Contraintes', desc:'Dis à l\'IA ce qu\'il ne faut PAS faire. Les contraintes sont aussi importantes que les instructions.',
+      explain:'Les contraintes évitent les résultats indésirables. "N\'utilise pas de jargon technique", "Garde moins de 100 mots".',
+      bad:{label:'Explique le machine learning', text:'Explique le machine learning'},
+      good:{label:'Explique le machine learning en exactement 3 phrases. N\'utilise aucun mot technique. Utilise une analogie de cuisine.', text:'Explique le machine learning en 3 phrases avec une analogie.'},
+      quiz:{q:'Quelle contrainte est la plus utile ?', opts:['"Fais-le bien"','"Moins de 200 mots, langage simple, inclus 2 exemples"'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'Prompter pour du Code', desc:'Quand tu demandes du code à l\'IA : langage, plateforme, comportement et contraintes.',
+      explain:'Les bons prompts de code incluent : langage de programmation, plateforme cible, description des entrées/sorties, gestion d\'erreurs et commentaires.',
+      bad:{label:'Écris du code pour LED', text:'Écris du code pour LED'},
+      good:{label:'Écris du code MicroPython pour micro:bit qui :\n- Fait clignoter la LED centrale (2,2)\n- Utilise un intervalle de 500ms\n- Tourne en boucle\n- Inclus des commentaires', text:'Code MicroPython pour micro:bit avec spécifications précises.'},
+      quiz:{q:'Qu\'est-ce qui fait un bon prompt de code ?', opts:['Juste nommer le langage','Langage + plateforme + comportement + contraintes + commentaires'], answer:1}},
+    // ADVANCED
+    {module:'advanced', level:'advanced', title:'Prompts Système', desc:'Les prompts système définissent le comportement de l\'IA avant toute conversation.',
+      explain:'Un prompt système est comme programmer la personnalité de l\'IA. Il s\'exécute avant ton message et façonne chaque réponse.',
+      bad:{label:'Sois utile', text:'Sois utile'},
+      good:{label:'Système : Tu es un assistant de codage micro:bit pour enfants de 10-14 ans. Utilise toujours MicroPython. Explique chaque bloc avec des commentaires. Garde les explications sous 150 mots.', text:'[Prompt système qui définit rôle, contraintes, audience et règles de sécurité]'},
+      quiz:{q:'Où va un prompt système ?', opts:['Après ta question','Avant tout message utilisateur, pour définir les règles'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Maîtrise du Few-Shot', desc:'Few-shot avancé : donne plusieurs exemples de complexité croissante.',
+      explain:'Le few-shot professionnel : 2-3 exemples montrant des paires entrée→sortie. L\'IA apprend le patron et l\'applique.',
+      bad:{label:'Un exemple vague', text:'Voici un exemple. Fais-en plus.'},
+      good:{label:'Étant donné un nom de capteur, écris une fonction ESP32.\n\nEntrée: "température DHT11"\nSortie: float readTemp() { ... }\n\nEntrée: "lumière LDR"\nSortie: int readLight() { ... }\n\nEntrée: "distance HC-SR04"\nSortie:', text:'[3 exemples entrée→sortie, puis une nouvelle entrée]'},
+      quiz:{q:'Combien d\'exemples est idéal pour le few-shot ?', opts:['1','2-3 avec de la variété'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Déboguer la Sortie IA', desc:'Quand le code IA ne marche pas, montre l\'erreur et demande une correction ciblée.',
+      explain:'Les bons prompts de débogage incluent : le code en erreur, le message d\'erreur exact, le comportement attendu vs réel.',
+      bad:{label:'Ça marche pas, corrige', text:'Ça marche pas, corrige'},
+      good:{label:'Ce code ESP32 donne "Guru Meditation Error" à WiFi.begin() :\n[code]\nErreur: LoadProhibited\nAttendu: connexion WiFi\nRéel: crash au démarrage\nCorrige et explique le problème.', text:'[Code + erreur + attendu + réel + demande d\'explication]'},
+      quiz:{q:'Que faut-il inclure pour déboguer avec l\'IA ?', opts:['Juste dire "c\'est cassé"','Code, erreur, comportement attendu et réel'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Chaînage de Prompts Projet', desc:'Construis des projets complets par chaînage : architecture → code → test → documentation.',
+      explain:'Workflow professionnel : 1) Architecture 2) Code module par module 3) Tests 4) Documentation 5) Déploiement.',
+      bad:{label:'Construis-moi une station météo', text:'Construis-moi une station météo'},
+      good:{label:'Prompt 1: "Conçois l\'architecture pour une station météo ESP32 avec DHT22 et BMP280."\nPrompt 2: "Écris le module de lecture des capteurs."\nPrompt 3: "Ajoute le WiFi et la publication MQTT."', text:'[Chaîne en 4 étapes : concevoir → coder → intégrer → tester]'},
+      quiz:{q:'Quelle est la première étape d\'un projet chaîné ?', opts:['Écrire tout le code d\'un coup','Demander l\'architecture d\'abord'], answer:1}},
+    {module:'advanced', level:'advanced', title:'Sécurité des Prompts', desc:'Ne mets jamais de mots de passe, clés API ou infos personnelles dans tes prompts.',
+      explain:'Les services IA peuvent enregistrer tes prompts. Ne partage jamais : mots de passe, clés API, adresse, noms de famille. Utilise des placeholders.',
+      bad:{label:'Voici mon mot de passe WiFi : abc123', text:'Voici mon mot de passe WiFi : abc123, connecte-toi'},
+      good:{label:'Écris du code ESP32 pour se connecter au WiFi avec des constantes placeholder :\nconst char* ssid = "YOUR_SSID";', text:'[Utilise des placeholders, jamais de vrais identifiants]'},
+      quiz:{q:'Que ne faut-il JAMAIS mettre dans un prompt ?', opts:['Des exemples de code','Des mots de passe et clés API'], answer:1}},
+  ],
+  ar: [
+    {module:'basics', level:'newbie', title:'ما هو الذكاء الاصطناعي؟', desc:'الذكاء الاصطناعي كمساعد ذكي جداً يقرأ النص ويرد. لا يفكر مثلك — يتنبأ بالكلمات التالية بناءً على أنماط.',
+      explain:'عندما تكتب شيئاً للذكاء الاصطناعي ("برومبت")، يقرأ كلماتك ويولد إجابة. كلما كان البرومبت أفضل، كانت الإجابة أفضل.',
+      bad:{label:'أخبرني عن الكلاب', text:'أخبرني عن الكلاب'},
+      good:{label:'أخبرني 5 حقائق ممتعة عن كلاب الجولدن ريتريفر يجدها طفل عمره 9 سنوات مثيرة', text:'أخبرني 5 حقائق ممتعة عن كلاب الجولدن ريتريفر يجدها طفل عمره 9 سنوات مثيرة'},
+      quiz:{q:'أي برومبت سيعطي إجابة أفضل؟', opts:['أخبرني أشياء','أخبرني 3 حقائق مثيرة عن البراكين لتقريري المدرسي'], answer:1}},
+    {module:'basics', level:'newbie', title:'كن محدداً', desc:'القاعدة رقم 1: قل بالضبط ما تريد. تخيل طلب بيتزا — "طعام من فضلك" مقابل "بيتزا بيبروني متوسطة بجبن إضافي".',
+      explain:'البرومبتات المحددة تعطي إجابات محددة. البرومبتات الغامضة تعطي إجابات غامضة.',
+      bad:{label:'ساعدني في الرياضيات', text:'ساعدني في الرياضيات'},
+      good:{label:'اشرح كيف أضرب أرقام من خانتين مع مثال. أنا في الصف الرابع.', text:'اشرح كيف أضرب أرقام من خانتين مع مثال. أنا في الصف الرابع.'},
+      quiz:{q:'أيهما أكثر تحديداً؟', opts:['اكتب شيئاً رائعاً','اكتب قصيدة من 4 أسطر عن روبوت يحب الطبخ'], answer:1}},
+    {module:'basics', level:'newbie', title:'أعطِ سياقاً', desc:'أخبر الذكاء الاصطناعي من أنت ولماذا تحتاج المساعدة.',
+      explain:'السياق = معلومات أساسية. "عمري 10 سنوات وأعمل مشروع مدرسي عن الفضاء" يساعد الذكاء الاصطناعي على ضبط لغته.',
+      bad:{label:'ما هي الجاذبية؟', text:'ما هي الجاذبية؟'},
+      good:{label:'عمري 10 سنوات. اشرح لي الجاذبية كأنني لم أسمع عنها أبداً. استخدم مثالاً بسيطاً.', text:'عمري 10 سنوات. اشرح لي الجاذبية كأنني لم أسمع عنها أبداً.'},
+      quiz:{q:'أي برومبت يعطي سياقاً أفضل؟', opts:['ما هو التمثيل الضوئي؟','أنا في الصف الخامس أعمل ملصق علوم. اشرح التمثيل الضوئي ببساطة.'], answer:1}},
+    {module:'basics', level:'newbie', title:'اطلب صيغة', desc:'أخبر الذكاء الاصطناعي كيف تريد الإجابة: قائمة، خطوات، قصة، جدول، كود.',
+      explain:'يمكن للذكاء الاصطناعي تقديم نفس المعلومات بصيغ مختلفة. إذا قلت "أعطني قائمة مرقمة"، ستحصل على قائمة مرقمة.',
+      bad:{label:'أخبرني عن الكواكب', text:'أخبرني عن الكواكب'},
+      good:{label:'أعطني جدولاً بالكواكب الـ8 وحجمها وحقيقة ممتعة عن كل واحد.', text:'أعطني جدولاً بالكواكب الـ8 وحجمها وحقيقة ممتعة عن كل واحد.'},
+      quiz:{q:'أيهما يطلب صيغة واضحة؟', opts:['أخبرني عن الحيوانات','اذكر أسرع 5 حيوانات مع سرعتها بالكم/ساعة'], answer:1}},
+    {module:'basics', level:'newbie', title:'حاول مجدداً (كرّر!)', desc:'إذا لم تكن الإجابة صحيحة، لا تستسلم! غيّر البرومبت. أضف تفاصيل.',
+      explain:'التكرار يعني التحسين خطوة بخطوة. المحترفون نادراً ما يحصلون على نتيجة مثالية من المحاولة الأولى.',
+      bad:{label:'كان سيئاً، أعد', text:'كان سيئاً، أعد'},
+      good:{label:'الشرح كان معقداً جداً. أعد كتابته أبسط، لطفل عمره 9 سنوات، باستخدام تشبيه رياضي.', text:'الشرح كان معقداً جداً. أعد كتابته أبسط.'},
+      quiz:{q:'ما أفضل طريقة للتكرار؟', opts:['أعد','الكود فيه خطأ في السطر 3. يجب أن يومض LED مرتين وليس مرة. أصلح ذلك فقط.'], answer:1}},
+    // EXPLORER
+    {module:'intermediate', level:'explorer', title:'حدد دوراً', desc:'أخبر الذكاء الاصطناعي أن "يتصرف كـ" شخص ما. هذا يغير أسلوب وخبرة الإجابة.',
+      explain:'الأدوار تشكل الإجابة. "تصرف كمعلم صبور" يعطي شروحات بسيطة. "تصرف كمهندس كبير" يعطي عمقاً تقنياً.',
+      bad:{label:'كيف تعمل الدوائر؟', text:'كيف تعمل الدوائر؟'},
+      good:{label:'تصرف كمعلم إلكترونيات ودود. اشرح كيف تعمل دائرة LED بسيطة لطفل عمره 12 سنة باستخدام تشبيه أنبوب الماء.', text:'تصرف كمعلم إلكترونيات ودود.'},
+      quiz:{q:'أي دور يساعد في مشروع عن مصر القديمة؟', opts:['تصرف كممثل كوميدي','تصرف كأستاذ تاريخ يشرح للأطفال'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'أظهر أمثلة', desc:'أعطِ الذكاء الاصطناعي مثالاً لما تريد. هذا يُسمى "few-shot prompting".',
+      explain:'عندما تُظهر للذكاء الاصطناعي مثالاً أو اثنين من المخرجات المتوقعة، يفهم بالضبط النمط المطلوب.',
+      bad:{label:'اكتب حقائق ممتعة', text:'اكتب حقائق ممتعة'},
+      good:{label:'اكتب حقائق ممتعة بهذا الشكل:\n"هل تعلم؟ [حقيقة]. هذا يعني [لماذا مهم]!"\nمثال: "هل تعلم؟ الأخطبوط لديه 3 قلوب. هذا يعني أن لديه أنظمة احتياطية!"\nاكتب 5 أخرى عن الفضاء.', text:'اكتب حقائق بنمط محدد مع مثال.'},
+      quiz:{q:'لماذا تساعد الأمثلة؟', opts:['تجعل البرومبت أطول','تُظهر للذكاء الاصطناعي النمط المطلوب بالضبط'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'سلسل البرومبتات', desc:'قسّم المهام الكبيرة لخطوات صغيرة. اسأل شيئاً واحداً في كل مرة.',
+      explain:'بدلاً من برومبت ضخم واحد، أرسل سلسلة: أولاً المخطط، ثم التفصيل، ثم التحسين.',
+      bad:{label:'اكتب لي تطبيقاً كاملاً', text:'اكتب لي تطبيقاً كاملاً'},
+      good:{label:'الخطوة 1: "اذكر 5 ميزات رئيسية لتطبيق قائمة مهام."\nالخطوة 2: "اكتب HTML للميزة رقم 1."', text:'الخطوة 1 ← الخطوة 2 ← الخطوة 3'},
+      quiz:{q:'متى تسلسل البرومبتات؟', opts:['دائماً','عندما تكون المهمة معقدة وبها أجزاء متعددة'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'ضع قيوداً', desc:'أخبر الذكاء الاصطناعي ما لا يجب فعله. القيود مهمة مثل التعليمات.',
+      explain:'القيود تمنع النتائج غير المرغوبة. "لا تستخدم مصطلحات تقنية"، "أبقِ أقل من 100 كلمة".',
+      bad:{label:'اشرح التعلم الآلي', text:'اشرح التعلم الآلي'},
+      good:{label:'اشرح التعلم الآلي في 3 جمل بالضبط. لا تستخدم أي كلمات تقنية. استخدم تشبيه الطبخ.', text:'اشرح التعلم الآلي في 3 جمل مع قيود.'},
+      quiz:{q:'أي قيد أكثر فائدة لتقرير مدرسي؟', opts:['"اجعله جيداً"','"أقل من 200 كلمة، لغة بسيطة، مع مثالين"'], answer:1}},
+    {module:'intermediate', level:'explorer', title:'البرومبت للكود', desc:'عند طلب كود: اللغة، المنصة، السلوك والقيود.',
+      explain:'البرومبتات الجيدة للكود تشمل: لغة البرمجة، المنصة المستهدفة، وصف المدخلات/المخرجات والتعليقات.',
+      bad:{label:'اكتب كود لـ LED', text:'اكتب كود لـ LED'},
+      good:{label:'اكتب كود MicroPython لـ micro:bit:\n- يُومض LED المركزي (2,2)\n- يستخدم فترة 500 مللي ثانية\n- يعمل في حلقة\n- مع تعليقات', text:'كود MicroPython لـ micro:bit مع مواصفات دقيقة.'},
+      quiz:{q:'ما الذي يصنع برومبت كود جيد؟', opts:['فقط ذكر اللغة','اللغة + المنصة + السلوك + القيود + التعليقات'], answer:1}},
+    // ADVANCED
+    {module:'advanced', level:'advanced', title:'برومبتات النظام', desc:'برومبتات النظام تحدد سلوك الذكاء الاصطناعي قبل أي محادثة.',
+      explain:'برومبت النظام مثل برمجة شخصية الذكاء الاصطناعي. يعمل قبل رسالتك ويشكل كل إجابة.',
+      bad:{label:'كن مفيداً', text:'كن مفيداً'},
+      good:{label:'النظام: أنت مساعد برمجة micro:bit للأطفال 10-14 سنة. استخدم دائماً MicroPython. اشرح كل كتلة كود بتعليقات. أبقِ الشروحات تحت 150 كلمة.', text:'[برومبت نظام يحدد الدور والقيود والجمهور]'},
+      quiz:{q:'أين يوضع برومبت النظام؟', opts:['بعد سؤالك','قبل أي رسائل مستخدم، لتحديد قواعد السلوك'], answer:1}},
+    {module:'advanced', level:'advanced', title:'إتقان الـ Few-Shot', desc:'few-shot متقدم: أعطِ أمثلة متعددة بتعقيد متزايد.',
+      explain:'الـ few-shot الاحترافي: 2-3 أمثلة تُظهر أزواج مدخل←مخرج. يتعلم الذكاء الاصطناعي النمط ويطبقه.',
+      bad:{label:'مثال واحد غامض', text:'هذا مثال. اعمل المزيد.'},
+      good:{label:'إذا أُعطي اسم مستشعر، اكتب دالة ESP32.\n\nمدخل: "حرارة DHT11"\nمخرج: float readTemp() { ... }\n\nمدخل: "ضوء LDR"\nمخرج: int readLight() { ... }\n\nمدخل: "مسافة HC-SR04"\nمخرج:', text:'[3 أمثلة مدخل←مخرج، ثم مدخل جديد]'},
+      quiz:{q:'كم مثالاً مثالي للـ few-shot؟', opts:['1','2-3 مع تنوع'], answer:1}},
+    {module:'advanced', level:'advanced', title:'تصحيح مخرجات الذكاء الاصطناعي', desc:'عندما لا يعمل كود الذكاء الاصطناعي، أظهر الخطأ واطلب إصلاحاً مستهدفاً.',
+      explain:'برومبتات التصحيح الفعالة تشمل: الكود الخاطئ، رسالة الخطأ بالضبط، السلوك المتوقع مقابل الفعلي.',
+      bad:{label:'ما يشتغل أصلحه', text:'ما يشتغل أصلحه'},
+      good:{label:'هذا كود ESP32 يعطي خطأ "Guru Meditation Error" عند WiFi.begin():\n[الكود]\nخطأ: LoadProhibited\nالمتوقع: اتصال WiFi\nالفعلي: تعطل عند الإقلاع\nأصلح المشكلة واشرح ما كان خطأ.', text:'[كود + خطأ + متوقع + فعلي + طلب شرح]'},
+      quiz:{q:'ماذا يجب تضمينه عند التصحيح مع الذكاء الاصطناعي؟', opts:['فقط قل "انكسر"','الكود، رسالة الخطأ، السلوك المتوقع والفعلي'], answer:1}},
+    {module:'advanced', level:'advanced', title:'تسلسل البرومبتات للمشاريع', desc:'ابنِ مشاريع كاملة بالتسلسل: هيكلة ← كود ← اختبار ← توثيق.',
+      explain:'سير العمل الاحترافي: 1) الهيكلة 2) الكود وحدة بوحدة 3) الاختبارات 4) التوثيق 5) النشر.',
+      bad:{label:'ابنِ لي محطة طقس', text:'ابنِ لي محطة طقس'},
+      good:{label:'برومبت 1: "صمم هيكل محطة طقس ESP32 مع DHT22 و BMP280."\nبرومبت 2: "اكتب وحدة قراءة المستشعرات."\nبرومبت 3: "أضف WiFi ونشر MQTT."', text:'[سلسلة من 4 خطوات: تصميم ← كود ← دمج ← اختبار]'},
+      quiz:{q:'ما أول خطوة في مشروع متسلسل؟', opts:['كتابة كل الكود دفعة واحدة','طلب الهيكلة أولاً'], answer:1}},
+    {module:'advanced', level:'advanced', title:'أمان البرومبتات', desc:'لا تضع أبداً كلمات مرور أو مفاتيح API أو معلومات شخصية في البرومبتات.',
+      explain:'خدمات الذكاء الاصطناعي قد تسجل برومبتاتك. لا تشارك أبداً: كلمات المرور، مفاتيح API، العنوان. استخدم بدائل مؤقتة.',
+      bad:{label:'هذا كلمة مرور WiFi: abc123', text:'هذا كلمة مرور WiFi الخاصة بي: abc123، اتصل بها'},
+      good:{label:'اكتب كود ESP32 للاتصال بـ WiFi مع ثوابت بديلة:\nconst char* ssid = "YOUR_SSID";', text:'[يستخدم بدائل مؤقتة، بدون بيانات حقيقية]'},
+      quiz:{q:'ما الذي يجب ألا تضعه أبداً في البرومبت؟', opts:['أمثلة كود','كلمات المرور ومفاتيح API'], answer:1}},
+  ]
+};
+
+// ═══════════════════════════════════════════
+// LABS DATA
+// ═══════════════════════════════════════════
+const labs = [
+  // NEWBIE MICRO:BIT
+  {id:'mb-n1',platform:'microbit',level:'newbie',icon:'😊',title:{en:'Show a Smiley Face',fr:'Afficher un Smiley',ar:'اعرض وجهاً مبتسماً'},
+    desc:{en:'Make the micro:bit display a smiley face on the LED grid',fr:'Fais afficher un smiley sur la grille LED du micro:bit',ar:'اجعل micro:bit يعرض وجهاً مبتسماً على شبكة LED'},
+    badPrompt:{en:'Make a face on microbit',fr:'Fais un visage sur microbit',ar:'اعمل وجه على microbit'},
+    goodPrompt:{en:'Write MicroPython code for BBC micro:bit to display a smiley face using the 5x5 LED grid. Use display.show() with an Image object. The face should have eyes at positions (1,1) and (3,1), and a smile on row 4. Add a comment explaining the LED coordinate system.',fr:'Écris du code MicroPython pour BBC micro:bit pour afficher un smiley sur la grille LED 5x5. Utilise display.show() avec un objet Image. Ajoute des commentaires.',ar:'اكتب كود MicroPython لـ BBC micro:bit لعرض وجه مبتسم على شبكة LED 5x5. استخدم display.show() مع كائن Image. أضف تعليقات.'},
+    hints:{en:['Think about what library you need (microbit)','Specify the LED positions for eyes and mouth','Ask for comments in the code'],fr:['Pense à la bibliothèque nécessaire (microbit)','Précise les positions LED','Demande des commentaires'],ar:['فكر في المكتبة المطلوبة (microbit)','حدد مواقع LED','اطلب تعليقات']},
+    proTip:{en:'Specifying exact LED coordinates (like "eyes at positions 1,1 and 3,1") gives the AI a clear visual target instead of guessing.',fr:'Spécifier les coordonnées LED exactes donne à l\'IA un objectif visuel clair.',ar:'تحديد إحداثيات LED الدقيقة يعطي الذكاء الاصطناعي هدفاً بصرياً واضحاً.'}},
+  {id:'mb-n2',platform:'microbit',level:'newbie',icon:'📛',title:{en:'Display Your Name',fr:'Affiche ton Nom',ar:'اعرض اسمك'},
+    desc:{en:'Scroll your name across the micro:bit LED display',fr:'Fais défiler ton nom sur l\'écran LED du micro:bit',ar:'مرر اسمك عبر شاشة LED لـ micro:bit'},
+    badPrompt:{en:'Show name on microbit',fr:'Montre nom sur microbit',ar:'اظهر اسم على microbit'},
+    goodPrompt:{en:'Write MicroPython code for micro:bit that scrolls the text "AHMED" across the 5x5 LED display using display.scroll(). Set the scroll speed to 150ms delay. After scrolling, show a heart image for 2 seconds. Include comments.',fr:'Écris du code MicroPython pour micro:bit qui fait défiler le texte "AHMED" avec display.scroll(). Vitesse 150ms. Après, affiche un cœur pendant 2 secondes. Avec commentaires.',ar:'اكتب كود MicroPython لـ micro:bit يمرر النص "أحمد" على شاشة LED 5x5 باستخدام display.scroll(). سرعة 150مللي ثانية. بعدها، اعرض صورة قلب لثانيتين. مع تعليقات.'},
+    hints:{en:['Use display.scroll() for moving text','You can set the delay parameter for speed','Add an image after with display.show()'],fr:['Utilise display.scroll()','Paramètre delay pour la vitesse','Ajoute une image après'],ar:['استخدم display.scroll()','حدد معامل delay للسرعة','أضف صورة بعدها']},
+    proTip:{en:'Including exact timing (150ms) and a sequence of actions (scroll then show image) removes all ambiguity from your prompt.',fr:'Inclure le timing exact et une séquence d\'actions supprime l\'ambiguïté.',ar:'تضمين التوقيت الدقيق وسلسلة الإجراءات يزيل كل الغموض.'}},
+  {id:'mb-n3',platform:'microbit',level:'newbie',icon:'🔘',title:{en:'Button Press → Emoji',fr:'Bouton → Emoji',ar:'زر ← رمز تعبيري'},
+    desc:{en:'Press button A for happy face, button B for sad face',fr:'Appuie sur A pour un smiley, B pour un triste',ar:'اضغط زر A لوجه سعيد، زر B لوجه حزين'},
+    badPrompt:{en:'Make buttons work on microbit',fr:'Fais marcher les boutons sur microbit',ar:'شغل الأزرار على microbit'},
+    goodPrompt:{en:'Write MicroPython for micro:bit that runs in a while True loop:\n- When button A is pressed, show Image.HAPPY for 1 second\n- When button B is pressed, show Image.SAD for 1 second\n- When no button is pressed, show Image.ASLEEP\nInclude comments for each condition.',fr:'Écris du MicroPython pour micro:bit dans une boucle while True:\n- Bouton A → Image.HAPPY 1 seconde\n- Bouton B → Image.SAD 1 seconde\n- Sinon → Image.ASLEEP\nAvec commentaires.',ar:'اكتب MicroPython لـ micro:bit في حلقة while True:\n- زر A ← Image.HAPPY لثانية\n- زر B ← Image.SAD لثانية\n- بدون ضغط ← Image.ASLEEP\nمع تعليقات.'},
+    hints:{en:['Use button_a.is_pressed() and button_b.is_pressed()','Wrap in while True loop','Include a default state'],fr:['Utilise button_a.is_pressed()','Boucle while True','État par défaut'],ar:['استخدم button_a.is_pressed()','حلقة while True','حالة افتراضية']},
+    proTip:{en:'Specifying the exact Image constants (HAPPY, SAD, ASLEEP) and timing tells the AI you know the platform API.',fr:'Spécifier les constantes Image exactes montre que tu connais l\'API.',ar:'تحديد ثوابت Image الدقيقة يُظهر أنك تعرف واجهة المنصة.'}},
+  // NEWBIE ESP32
+  {id:'esp-n1',platform:'esp32',level:'newbie',icon:'💡',title:{en:'Blink an LED',fr:'Faire Clignoter une LED',ar:'أومض LED'},
+    desc:{en:'Make an LED blink on and off with the ESP32',fr:'Fais clignoter une LED avec l\'ESP32',ar:'اجعل LED يومض مع ESP32'},
+    badPrompt:{en:'Blink LED ESP32',fr:'LED clignote ESP32',ar:'وميض LED ESP32'},
+    goodPrompt:{en:'Write Arduino C++ code for ESP32 to blink an LED connected to GPIO pin 2. The LED should turn on for 500ms, then off for 500ms, in an infinite loop. Use pinMode() in setup() and digitalWrite() in loop(). Add comments explaining each line. This is for a beginner learning ESP32.',fr:'Écris du code Arduino C++ pour ESP32 pour faire clignoter une LED sur le pin GPIO 2. Allumée 500ms, éteinte 500ms, en boucle infinie. Utilise pinMode() et digitalWrite(). Avec commentaires pour un débutant.',ar:'اكتب كود Arduino C++ لـ ESP32 لتومض LED متصل بـ GPIO pin 2. مضاء 500مللي ثانية، مطفأ 500مللي ثانية، في حلقة لا نهائية. استخدم pinMode() و digitalWrite(). مع تعليقات لمبتدئ.'},
+    hints:{en:['Specify the GPIO pin number','Define on/off timing','Mention setup() and loop() functions'],fr:['Précise le numéro de pin GPIO','Définis le timing','Mentionne setup() et loop()'],ar:['حدد رقم GPIO pin','حدد التوقيت','اذكر setup() و loop()']},
+    proTip:{en:'Mentioning specific functions (pinMode, digitalWrite) and the pin number shows the AI you want real, runnable code — not pseudo-code.',fr:'Mentionner des fonctions spécifiques montre que tu veux du vrai code.',ar:'ذكر دوال محددة يُظهر أنك تريد كوداً حقيقياً قابلاً للتشغيل.'}},
+  {id:'esp-n2',platform:'esp32',level:'newbie',icon:'📡',title:{en:'Print Hello to Serial',fr:'Afficher Hello sur Serial',ar:'اطبع مرحبا على Serial'},
+    desc:{en:'Send a Hello World message through serial monitor',fr:'Envoie un message Hello World sur le moniteur série',ar:'أرسل رسالة Hello World عبر شاشة Serial'},
+    badPrompt:{en:'Serial hello ESP32',fr:'Serial hello ESP32',ar:'Serial مرحبا ESP32'},
+    goodPrompt:{en:'Write Arduino C++ code for ESP32 that:\n- In setup(): Initialize Serial at 115200 baud, print "Hello from ESP32!" once\n- In loop(): Print "Running..." every 2 seconds using delay()\n- Add comments explaining Serial.begin() and baud rate for beginners',fr:'Écris du code Arduino C++ pour ESP32:\n- setup(): Serial à 115200 baud, affiche "Hello from ESP32!" une fois\n- loop(): Affiche "Running..." toutes les 2 secondes\n- Commentaires sur Serial.begin() et baud rate',ar:'اكتب كود Arduino C++ لـ ESP32:\n- setup(): Serial بسرعة 115200، اطبع "Hello from ESP32!" مرة\n- loop(): اطبع "Running..." كل ثانيتين\n- تعليقات عن Serial.begin() وسرعة البود'},
+    hints:{en:['Use Serial.begin(115200) in setup()','Serial.println() for output','delay() for timing'],fr:['Serial.begin(115200) dans setup()','Serial.println() pour sortie','delay() pour timing'],ar:['Serial.begin(115200) في setup()','Serial.println() للإخراج','delay() للتوقيت']},
+    proTip:{en:'Specifying the baud rate (115200) is crucial — without it, the serial monitor won\'t display anything readable.',fr:'Spécifier le baud rate est crucial — sans ça, rien de lisible sur le moniteur.',ar:'تحديد سرعة البود أمر حاسم — بدونها لن يظهر شيء مقروء.'}},
+  // EXPLORER MICRO:BIT
+  {id:'mb-e1',platform:'microbit',level:'explorer',icon:'🌡️',title:{en:'Temperature Display',fr:'Affichage Température',ar:'عرض الحرارة'},
+    desc:{en:'Read and display the temperature on the LED grid',fr:'Lis et affiche la température sur la grille LED',ar:'اقرأ واعرض الحرارة على شبكة LED'},
+    badPrompt:{en:'Temperature microbit',fr:'Température microbit',ar:'حرارة microbit'},
+    goodPrompt:{en:'Write MicroPython for micro:bit that:\n1. Reads the built-in temperature sensor using temperature() function\n2. Scrolls "Temp: XX°C" on the LED display where XX is the current reading\n3. Updates every 5 seconds in a while True loop\n4. If temperature > 30, show Image.HOT after the scroll\n5. If temperature < 15, show Image.COLD\nAdd comments explaining the temperature() function.',fr:'Écris du MicroPython pour micro:bit qui:\n1. Lit le capteur de température intégré avec temperature()\n2. Défile "Temp: XX°C" sur l\'écran LED\n3. Met à jour toutes les 5 secondes\n4. Si temp > 30, affiche Image.HOT\n5. Si temp < 15, affiche Image.COLD\nAvec commentaires.',ar:'اكتب MicroPython لـ micro:bit:\n1. اقرأ مستشعر الحرارة المدمج بدالة temperature()\n2. مرر "Temp: XX°C" على شاشة LED\n3. حدّث كل 5 ثوانٍ\n4. إذا الحرارة > 30، اعرض Image.HOT\n5. إذا الحرارة < 15، اعرض Image.COLD\nمع تعليقات.'},
+    hints:{en:['Use the built-in temperature() function','Format string with f-strings','Add conditional logic for thresholds'],fr:['Utilise temperature() intégré','Format avec f-strings','Logique conditionnelle pour seuils'],ar:['استخدم دالة temperature() المدمجة','تنسيق النص مع f-strings','منطق شرطي للحدود']},
+    proTip:{en:'Adding conditional behavior (hot/cold icons based on thresholds) shows the AI you want smart, context-aware code — not just basic reading.',fr:'Ajouter un comportement conditionnel montre que tu veux du code intelligent.',ar:'إضافة سلوك شرطي يُظهر أنك تريد كوداً ذكياً.'}},
+  // EXPLORER ESP32
+  {id:'esp-e1',platform:'esp32',level:'explorer',icon:'🌐',title:{en:'WiFi Connect & Print IP',fr:'Connexion WiFi et IP',ar:'اتصال WiFi وطباعة IP'},
+    desc:{en:'Connect ESP32 to WiFi and print the IP address',fr:'Connecte l\'ESP32 au WiFi et affiche l\'adresse IP',ar:'اتصل بـ WiFi واطبع عنوان IP'},
+    badPrompt:{en:'WiFi ESP32',fr:'WiFi ESP32',ar:'WiFi ESP32'},
+    goodPrompt:{en:'Write Arduino C++ code for ESP32 to:\n1. Connect to WiFi using placeholder credentials: ssid = "YOUR_SSID", password = "YOUR_PASSWORD"\n2. Print connection status to Serial (115200 baud)\n3. Show "Connecting..." with dots while waiting\n4. Once connected, print the local IP address\n5. If connection fails after 20 seconds, print an error and restart\n6. Include WiFi.h library and add comments for each step',fr:'Écris du code Arduino C++ pour ESP32:\n1. Connexion WiFi avec placeholders: ssid = "YOUR_SSID", password = "YOUR_PASSWORD"\n2. Statut sur Serial (115200 baud)\n3. "Connecting..." avec points pendant l\'attente\n4. Affiche l\'IP locale une fois connecté\n5. Si échec après 20s, erreur et redémarrage\n6. Inclus WiFi.h avec commentaires',ar:'اكتب كود Arduino C++ لـ ESP32:\n1. اتصل بـ WiFi مع بيانات بديلة: ssid = "YOUR_SSID"\n2. حالة الاتصال على Serial (115200)\n3. "Connecting..." مع نقاط أثناء الانتظار\n4. اطبع IP عند الاتصال\n5. إذا فشل بعد 20 ثانية، خطأ وإعادة تشغيل\n6. مع WiFi.h وتعليقات'},
+    hints:{en:['Use WiFi.begin(ssid, password)','WiFi.status() == WL_CONNECTED to check','WiFi.localIP() for the IP address'],fr:['WiFi.begin(ssid, password)','WiFi.status() == WL_CONNECTED','WiFi.localIP() pour l\'IP'],ar:['WiFi.begin(ssid, password)','WiFi.status() == WL_CONNECTED','WiFi.localIP() للعنوان']},
+    proTip:{en:'Including error handling (timeout + restart) shows the AI you want production-quality code, not just a demo.',fr:'Inclure la gestion d\'erreurs montre que tu veux du code de qualité production.',ar:'تضمين معالجة الأخطاء يُظهر أنك تريد كوداً بجودة إنتاجية.'}},
+  // ADVANCED MICRO:BIT
+  {id:'mb-a1',platform:'microbit',level:'advanced',icon:'📡',title:{en:'Radio Messenger',fr:'Messager Radio',ar:'مراسل راديو'},
+    desc:{en:'Build a 2-way radio communication between two micro:bits',fr:'Construis une communication radio bidirectionnelle entre deux micro:bits',ar:'ابنِ اتصال راديو ثنائي الاتجاه بين micro:bit اثنين'},
+    badPrompt:{en:'Radio microbit code',fr:'Code radio microbit',ar:'كود راديو microbit'},
+    goodPrompt:{en:'Write MicroPython for micro:bit for 2-way radio communication:\n\nDevice A (Sender):\n- Set radio channel 7, group 1, power 6\n- On button A press: send "HELLO" and flash the LED\n- Listen for incoming messages and scroll them\n\nDevice B (Receiver):\n- Same channel/group settings\n- On button B press: send "HI BACK"\n- Listen and display incoming messages\n\nBoth devices should:\n- Use radio.on() and radio.receive() in a loop\n- Show a small dot when idle\n- Flash briefly when sending/receiving\n- Include error handling for None messages\n- Add detailed comments explaining the radio protocol',fr:'Écris du MicroPython pour micro:bit pour communication radio bidirectionnelle entre deux appareils. Canal 7, groupe 1. Avec envoi, réception, indicateurs LED et gestion d\'erreurs. Commentaires détaillés.',ar:'اكتب MicroPython لـ micro:bit لاتصال راديو ثنائي الاتجاه بين جهازين. قناة 7، مجموعة 1. مع إرسال واستقبال ومؤشرات LED ومعالجة أخطاء. تعليقات مفصلة.'},
+    hints:{en:['import radio and use radio.config()','radio.send() and radio.receive()','Check for None before processing messages'],fr:['import radio, radio.config()','radio.send() et radio.receive()','Vérifier None avant traitement'],ar:['import radio و radio.config()','radio.send() و radio.receive()','تحقق من None قبل المعالجة']},
+    proTip:{en:'Providing code for BOTH devices with matching config (channel, group) prevents the most common radio bug: devices not on the same channel.',fr:'Fournir le code pour les DEUX appareils avec config identique évite le bug radio le plus courant.',ar:'توفير الكود لكلا الجهازين مع تكوين متطابق يمنع أشيع خطأ في الراديو.'}},
+  // ADVANCED ESP32
+  {id:'esp-a1',platform:'esp32',level:'advanced',icon:'📊',title:{en:'Web Dashboard with Charts',fr:'Tableau de Bord Web',ar:'لوحة تحكم ويب'},
+    desc:{en:'Create a web server with live sensor charts',fr:'Crée un serveur web avec des graphiques de capteurs en temps réel',ar:'أنشئ خادم ويب مع رسوم بيانية حية'},
+    badPrompt:{en:'Web server ESP32 charts',fr:'Serveur web ESP32 graphiques',ar:'خادم ويب ESP32 رسوم بيانية'},
+    goodPrompt:{en:'Write Arduino C++ code for ESP32 web dashboard:\n\n1. WIFI: Connect using placeholder credentials, print IP to Serial\n2. WEB SERVER: Serve an HTML page on port 80 with:\n   - Title "ESP32 Sensor Dashboard"\n   - A live-updating line chart (use Chart.js CDN) showing temperature over time\n   - Auto-refresh data every 2 seconds using fetch() API\n3. API ENDPOINT: /api/data returns JSON with {temp, humidity, timestamp}\n4. SENSORS: Read from built-in hall sensor (hallRead()) as demo data\n5. Store last 50 readings in a circular buffer\n6. Include WiFi.h, WebServer.h libraries\n7. Add detailed comments for each section\n8. Use proper HTTP headers (Content-Type: application/json)\n\nTarget: ESP32 DevKit V1, Arduino IDE',fr:'Écris du code Arduino C++ pour un tableau de bord ESP32 avec serveur web, graphique Chart.js, API JSON, capteur intégré, buffer circulaire de 50 lectures. Avec commentaires détaillés.',ar:'اكتب كود Arduino C++ لوحة تحكم ESP32 مع خادم ويب، رسم Chart.js، API JSON، مستشعر مدمج، مخزن دائري لـ 50 قراءة. مع تعليقات مفصلة.'},
+    hints:{en:['Use WebServer library for HTTP','Chart.js CDN for graphs in HTML','JSON endpoint for AJAX data updates'],fr:['WebServer pour HTTP','Chart.js CDN pour graphiques','Endpoint JSON pour mises à jour AJAX'],ar:['WebServer لـ HTTP','Chart.js CDN للرسوم','نقطة نهاية JSON لتحديثات AJAX']},
+    proTip:{en:'Breaking the prompt into numbered sections (WiFi, Server, API, Sensors, Storage) mirrors how an engineer would architect the project. The AI follows this structure in its code.',fr:'Découper le prompt en sections numérotées reflète l\'architecture d\'un ingénieur. L\'IA suit cette structure.',ar:'تقسيم البرومبت إلى أقسام مرقمة يعكس كيف يهيكل المهندس المشروع. الذكاء الاصطناعي يتبع هذا الهيكل.'}},
+];
+
+// ═══════════════════════════════════════════
+// PROMPT LIBRARY DATA
+// ═══════════════════════════════════════════
+const promptLibrary = [
+  {cat:'school',icon:'📖',title:{en:'Explain a Concept Simply',fr:'Expliquer un Concept',ar:'اشرح مفهوماً ببساطة'},
+    prompt:{en:'Explain [TOPIC] to me like I am [AGE] years old. Use a real-world analogy and give 2 examples. Keep it under 150 words.',fr:'Explique [SUJET] comme si j\'avais [ÂGE] ans. Utilise une analogie réelle et donne 2 exemples. Moins de 150 mots.',ar:'اشرح [الموضوع] لي كأن عمري [العمر] سنة. استخدم تشبيهاً من الواقع وأعطِ مثالين. أقل من 150 كلمة.'}},
+  {cat:'school',icon:'📝',title:{en:'Homework Helper',fr:'Aide aux Devoirs',ar:'مساعد الواجبات'},
+    prompt:{en:'I am in [GRADE] and need help understanding [TOPIC]. Do not give me the answer directly. Instead, explain the method step by step, then give me a similar practice problem to try.',fr:'Je suis en [CLASSE] et j\'ai besoin d\'aide pour comprendre [SUJET]. Ne me donne pas la réponse. Explique la méthode étape par étape, puis donne-moi un exercice similaire.',ar:'أنا في [الصف] وأحتاج مساعدة في فهم [الموضوع]. لا تعطني الإجابة مباشرة. اشرح الطريقة خطوة بخطوة، ثم أعطني تمريناً مشابهاً.'}},
+  {cat:'code',icon:'💻',title:{en:'Debug My Code',fr:'Déboguer mon Code',ar:'صحح كودي'},
+    prompt:{en:'I have this [LANGUAGE] code that should [EXPECTED BEHAVIOR] but instead [ACTUAL BEHAVIOR]:\n\n[PASTE CODE]\n\nError message: [ERROR]\n\nFind and fix the bug. Explain what was wrong and why the fix works.',fr:'J\'ai ce code [LANGAGE] qui devrait [COMPORTEMENT ATTENDU] mais à la place [COMPORTEMENT RÉEL]:\n\n[COLLER CODE]\n\nMessage d\'erreur: [ERREUR]\n\nTrouve et corrige le bug. Explique le problème et pourquoi la correction marche.',ar:'لدي هذا الكود [اللغة] الذي يجب أن [السلوك المتوقع] لكنه بدلاً من ذلك [السلوك الفعلي]:\n\n[الصق الكود]\n\nرسالة الخطأ: [الخطأ]\n\nأوجد وأصلح الخطأ. اشرح ما كان خطأ ولماذا الإصلاح يعمل.'}},
+  {cat:'code',icon:'🔧',title:{en:'Code Review',fr:'Revue de Code',ar:'مراجعة الكود'},
+    prompt:{en:'Review this [LANGUAGE] code for [PLATFORM]:\n\n[PASTE CODE]\n\nCheck for: bugs, security issues, performance, code style, and missing error handling. Suggest improvements with explanations.',fr:'Révise ce code [LANGAGE] pour [PLATEFORME]:\n\n[COLLER CODE]\n\nVérifie: bugs, sécurité, performance, style, gestion d\'erreurs manquante. Suggère des améliorations.',ar:'راجع هذا الكود [اللغة] لـ [المنصة]:\n\n[الصق الكود]\n\nتحقق من: الأخطاء، الأمان، الأداء، النمط، معالجة الأخطاء المفقودة. اقترح تحسينات.'}},
+  {cat:'microbit',icon:'🎮',title:{en:'micro:bit Game',fr:'Jeu micro:bit',ar:'لعبة micro:bit'},
+    prompt:{en:'Write a MicroPython game for micro:bit where:\n- Game type: [DESCRIBE GAME]\n- Controls: button A = [ACTION], button B = [ACTION], shake = [ACTION]\n- Display on 5x5 LED grid\n- Keep score and show it when game ends\n- Add sound effects using music module\n- Include comments explaining game logic',fr:'Écris un jeu MicroPython pour micro:bit:\n- Type: [DÉCRIRE JEU]\n- Contrôles: bouton A = [ACTION], bouton B = [ACTION]\n- Affichage sur grille LED 5x5\n- Score affiché à la fin\n- Effets sonores avec module music\n- Commentaires sur la logique',ar:'اكتب لعبة MicroPython لـ micro:bit:\n- النوع: [وصف اللعبة]\n- التحكم: زر A = [إجراء]، زر B = [إجراء]\n- العرض على شبكة LED 5x5\n- احتفظ بالنقاط واعرضها عند الانتهاء\n- مؤثرات صوتية بوحدة music\n- تعليقات على المنطق'}},
+  {cat:'esp32',icon:'🏠',title:{en:'ESP32 Smart Sensor',fr:'Capteur Intelligent ESP32',ar:'مستشعر ذكي ESP32'},
+    prompt:{en:'Write Arduino C++ code for ESP32 to read [SENSOR TYPE] connected to [PIN]:\n- Read sensor every [INTERVAL] seconds\n- Print values to Serial at 115200 baud\n- If value exceeds [THRESHOLD], trigger [ACTION]\n- Store last [N] readings for averaging\n- Use proper variable types and error checking\n- Add detailed comments explaining the sensor protocol',fr:'Écris du code Arduino C++ pour ESP32 pour lire [TYPE CAPTEUR] sur [PIN]:\n- Lecture toutes les [INTERVALLE] secondes\n- Affiche sur Serial à 115200 baud\n- Si valeur dépasse [SEUIL], déclenche [ACTION]\n- Stocke les [N] dernières lectures pour moyenner\n- Commentaires détaillés',ar:'اكتب كود Arduino C++ لـ ESP32 لقراءة [نوع المستشعر] متصل بـ [PIN]:\n- اقرأ كل [فترة] ثوانٍ\n- اطبع على Serial بسرعة 115200\n- إذا تجاوزت القيمة [الحد]، نفّذ [الإجراء]\n- خزّن آخر [N] قراءات للمتوسط\n- تعليقات مفصلة'}},
+  {cat:'creative',icon:'📖',title:{en:'Story Generator',fr:'Générateur d\'Histoires',ar:'مولد القصص'},
+    prompt:{en:'Write a short story (300 words max) about [TOPIC/CHARACTER]. Setting: [WHERE/WHEN]. The story should teach [LESSON/MORAL]. Use descriptive language appropriate for age [AGE]. Include dialogue between characters.',fr:'Écris une courte histoire (300 mots max) sur [SUJET/PERSONNAGE]. Cadre: [OÙ/QUAND]. L\'histoire doit enseigner [LEÇON]. Langage descriptif adapté à [ÂGE] ans. Inclus des dialogues.',ar:'اكتب قصة قصيرة (300 كلمة كحد أقصى) عن [الموضوع/الشخصية]. المكان: [أين/متى]. يجب أن تعلّم القصة [الدرس]. لغة وصفية مناسبة لعمر [العمر]. مع حوارات.'}},
+  {cat:'science',icon:'🔬',title:{en:'Science Experiment Guide',fr:'Guide d\'Expérience Scientifique',ar:'دليل تجربة علمية'},
+    prompt:{en:'Design a safe science experiment about [TOPIC] that I can do at home with common materials. Include:\n1. Materials list (only household items)\n2. Step-by-step procedure\n3. What to observe\n4. Scientific explanation of what happens\n5. Safety warnings\nMake it appropriate for age [AGE].',fr:'Conçois une expérience scientifique sûre sur [SUJET] faisable à la maison. Inclus:\n1. Liste de matériel (objets ménagers)\n2. Procédure étape par étape\n3. Quoi observer\n4. Explication scientifique\n5. Avertissements de sécurité\nAdapté à [ÂGE] ans.',ar:'صمم تجربة علمية آمنة عن [الموضوع] يمكنني إجراؤها في المنزل. شامل:\n1. قائمة المواد (أدوات منزلية فقط)\n2. الإجراءات خطوة بخطوة\n3. ماذا نلاحظ\n4. الشرح العلمي\n5. تحذيرات السلامة\nمناسب لعمر [العمر].'}},
+  {cat:'fun',icon:'🎲',title:{en:'Quiz Generator',fr:'Générateur de Quiz',ar:'مولد الاختبارات'},
+    prompt:{en:'Create a 10-question multiple-choice quiz about [TOPIC] for [AGE]-year-olds. Each question should have 4 options (A-D) with one correct answer. Include:\n- Mix of easy, medium, and hard questions\n- Fun facts after each answer\n- Final scoring: 0-3 = Beginner, 4-6 = Good, 7-9 = Expert, 10 = Master',fr:'Crée un quiz de 10 questions à choix multiples sur [SUJET] pour enfants de [ÂGE] ans. 4 options (A-D). Inclus:\n- Mélange facile, moyen, difficile\n- Fun facts après chaque réponse\n- Score final',ar:'أنشئ اختباراً من 10 أسئلة اختيار متعدد عن [الموضوع] لأطفال [العمر] سنة. 4 خيارات (أ-د). شامل:\n- خليط سهل ومتوسط وصعب\n- حقائق ممتعة بعد كل إجابة\n- التقييم النهائي'}},
+];
+
+// ═══════════════════════════════════════════
+// CORE FUNCTIONS
+// ═══════════════════════════════════════════
+
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if(lang === 'ar'){
+    document.body.style.fontFamily = '"Noto Kufi Arabic", var(--font)';
+  } else {
+    document.body.style.fontFamily = 'var(--font)';
+  }
+  updateAllText();
+  renderLearnSidebar();
+  if(lessons[currentLang]) renderLesson(currentLesson);
+  renderLabs();
+  renderLibrary();
+}
+
+function setTheme(theme){
+  if(theme === 'default') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+}
+
+function setLevel(level){
+  currentLevel = level;
+  document.documentElement.setAttribute('data-level', level);
+  document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+  const card = document.querySelector(`[data-level-card="${level}"]`);
+  if(card) card.classList.add('selected');
+  document.getElementById('level-label').textContent = t('level_'+level).toUpperCase();
+  renderLearnSidebar();
+  currentLesson = 0;
+  if(lessons[currentLang]) renderLesson(0);
+  renderLabs();
+}
+
+function showPage(page){
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const pages = ['home','learn','labs','tools','library'];
+  const idx = pages.indexOf(page);
+  if(idx >= 0 && navBtns[idx]) navBtns[idx].classList.add('active');
+}
+
+function updateAllText(){
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    el.placeholder = t(key);
+  });
+}
+
+// ═══════════════════════════════════════════
+// LEARN SECTION
+// ═══════════════════════════════════════════
+function getLessonsForLevel(){
+  const allLessons = lessons[currentLang] || lessons.en;
+  const levelOrder = {newbie:['newbie'], explorer:['newbie','explorer'], advanced:['newbie','explorer','advanced']};
+  const allowed = levelOrder[currentLevel] || ['newbie'];
+  return allLessons.filter(l => allowed.includes(l.level));
+}
+
+function renderLearnSidebar(){
+  const sidebar = document.getElementById('lesson-sidebar');
+  const filtered = getLessonsForLevel();
+  let html = '';
+  let lastModule = '';
+  filtered.forEach((l, i) => {
+    if(l.module !== lastModule){
+      lastModule = l.module;
+      html += `<div class="module-title">${t('module_'+l.module)}</div>`;
+    }
+    const isActive = i === currentLesson ? 'active' : '';
+    const isCompleted = completedLessons.has(i) ? 'completed' : '';
+    html += `<div class="lesson-item ${isActive} ${isCompleted}" onclick="selectLesson(${i})">
+      <div class="li-num">${completedLessons.has(i) ? '✓' : i+1}</div>
+      <span>${l.title}</span>
+    </div>`;
+  });
+  sidebar.innerHTML = html;
+}
+
+function selectLesson(idx){
+  currentLesson = idx;
+  renderLearnSidebar();
+  renderLesson(idx);
+}
+
+function renderLesson(idx){
+  const filtered = getLessonsForLevel();
+  if(idx >= filtered.length) return;
+  const l = filtered[idx];
+  const content = document.getElementById('lesson-content');
+  const progress = Math.round(((idx+1)/filtered.length)*100);
+
+  content.innerHTML = `
+    <div class="lesson-header">
+      <h2>${l.title}</h2>
+      <p>${l.desc}</p>
+      <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+    </div>
+
+    <div class="explain-panel">
+      <h4>${l.title}</h4>
+      <p>${l.explain}</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="example-box bad">
+        <div class="example-label bad">${t('bad_prompt')}</div>
+        <div class="example-text">${escapeHtml(l.bad.text)}</div>
+      </div>
+      <div class="example-box good">
+        <div class="example-label good">${t('good_prompt')}</div>
+        <div class="example-text">${escapeHtml(l.good.text)}</div>
+      </div>
+    </div>
+
+    <div class="try-box">
+      <h4>${t('try_it')}</h4>
+      <textarea placeholder="${t('try_it')}..." id="try-textarea"></textarea>
+    </div>
+
+    <div class="quiz-panel">
+      <h4>${t('quiz_title')}: ${l.quiz.q}</h4>
+      ${l.quiz.opts.map((o,oi) => `<button class="quiz-option" onclick="checkQuiz(${idx},${oi},this)">${o}</button>`).join('')}
+      <div id="quiz-result-${idx}"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:8px">
+      <button class="btn-outline btn-sm" onclick="selectLesson(${Math.max(0,idx-1)})" ${idx===0?'disabled':''}>← ${currentLang==='ar'?'التالي':'Previous'}</button>
+      <button class="btn btn-sm" onclick="selectLesson(${Math.min(filtered.length-1,idx+1)})" ${idx===filtered.length-1?'disabled':''}>${currentLang==='ar'?'السابق':'Next'} →</button>
+    </div>
+  `;
+}
+
+function checkQuiz(lessonIdx, optIdx, btn){
+  const filtered = getLessonsForLevel();
+  const l = filtered[lessonIdx];
+  const isCorrect = optIdx === l.quiz.answer;
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  if(isCorrect){
+    document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+    if(!completedLessons.has(lessonIdx)){
+      completedLessons.add(lessonIdx);
+      xp += 10;
+      document.getElementById('xp-fill').style.width = Math.min(100, (completedLessons.size / getLessonsForLevel().length)*100) + '%';
+    }
+    document.getElementById('quiz-result-'+lessonIdx).innerHTML = `<div class="quiz-result pass">✓ ${currentLang==='ar'?'صحيح!':currentLang==='fr'?'Correct !':'Correct!'}</div>`;
+    renderLearnSidebar();
+  } else {
+    document.getElementById('quiz-result-'+lessonIdx).innerHTML = `<div class="quiz-result fail">✗ ${currentLang==='ar'?'حاول مرة أخرى':currentLang==='fr'?'Essaie encore':'Try again'}</div>`;
+    setTimeout(()=>{ btn.classList.remove('wrong'); document.getElementById('quiz-result-'+lessonIdx).innerHTML=''; }, 1500);
+  }
+}
+
+// ═══════════════════════════════════════════
+// LABS SECTION
+// ═══════════════════════════════════════════
+function filterLabs(){
+  renderLabs();
+}
+
+function renderLabs(){
+  const grid = document.getElementById('labs-grid');
+  const platFilter = document.getElementById('labs-platform').value;
+  const levelFilter = document.getElementById('labs-level-filter').value;
+
+  const filtered = labs.filter(lab => {
+    if(platFilter !== 'all' && lab.platform !== platFilter) return false;
+    if(levelFilter !== 'all' && lab.level !== levelFilter) return false;
+    return true;
+  });
+
+  grid.innerHTML = filtered.map(lab => `
+    <div class="lab-card" onclick="openLab('${lab.id}')">
+      <div class="lab-icon">${lab.icon}</div>
+      <h4>${lab.title[currentLang]||lab.title.en}</h4>
+      <p>${lab.desc[currentLang]||lab.desc.en}</p>
+      <div class="lab-tags">
+        <span class="lab-tag ${lab.platform}">${lab.platform === 'microbit' ? 'micro:bit' : 'ESP32'}</span>
+        <span class="lab-tag">${t('level_'+lab.level)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openLab(id){
+  const lab = labs.find(l => l.id === id);
+  if(!lab) return;
+  const modal = document.getElementById('lab-modal');
+  const content = document.getElementById('lab-modal-content');
+  const lang = currentLang;
+
+  content.innerHTML = `
+    <h3>${lab.icon} ${lab.title[lang]||lab.title.en}</h3>
+    <p class="lab-desc">${lab.desc[lang]||lab.desc.en}</p>
+
+    <div class="lab-step">
+      <div class="lab-step-header">
+        <div class="lab-step-num">1</div>
+        <div class="lab-step-title">${t('lab_try')}</div>
+      </div>
+      <textarea style="width:100%;min-height:60px;padding:10px;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;color:var(--text);font-family:var(--font);font-size:.84rem" placeholder="${t('try_it')}..."></textarea>
+      <div class="hint-reveal" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">
+        ${t('show_hint')} →
+      </div>
+      <div style="display:none;margin-top:8px">
+        ${(lab.hints[lang]||lab.hints.en).map((h,i) => `<div class="pro-tip" style="margin-bottom:4px">${t('hint')} ${i+1}: ${h}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="lab-step-header">
+        <div class="lab-step-num" style="background:var(--danger)">2</div>
+        <div class="lab-step-title">${t('lab_bad')}</div>
+      </div>
+      <div class="example-box bad">
+        <div class="example-label bad">${t('bad_prompt')}</div>
+        <div class="prompt-preview">${escapeHtml(lab.badPrompt[lang]||lab.badPrompt.en)}<button class="copy-btn" onclick="copyText(this.previousSibling)">${t('copy')}</button></div>
+      </div>
+    </div>
+
+    <div class="lab-step">
+      <div class="lab-step-header">
+        <div class="lab-step-num" style="background:var(--success)">3</div>
+        <div class="lab-step-title">${t('lab_good')}</div>
+      </div>
+      <div class="hint-reveal" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">
+        ${t('show_answer')} →
+      </div>
+      <div style="display:none">
+        <div class="example-box good">
+          <div class="example-label good">${t('good_prompt')}</div>
+          <div class="prompt-preview">${escapeHtml(lab.goodPrompt[lang]||lab.goodPrompt.en)}<button class="copy-btn" onclick="copyText(this.parentElement)">${t('copy')}</button></div>
+        </div>
+        <div class="pro-tip"><strong>${t('pro_tip')}:</strong> ${lab.proTip[lang]||lab.proTip.en}</div>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('open');
+}
+
+function closeLabModal(){
+  document.getElementById('lab-modal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('lab-modal').addEventListener('click', function(e){
+  if(e.target === this) closeLabModal();
+});
+
+// ═══════════════════════════════════════════
+// PROMPT BUILDER
+// ═══════════════════════════════════════════
+function buildPrompt(){
+  const topic = document.getElementById('builder-topic').value.trim();
+  const role = document.getElementById('builder-role').value;
+  const format = document.getElementById('builder-format').value;
+  const platform = document.getElementById('builder-platform').value;
+  const extra = document.getElementById('builder-extra').value.trim();
+
+  if(!topic){ alert(currentLang==='ar'?'اكتب موضوعاً أولاً':currentLang==='fr'?'Écris un sujet d\'abord':'Enter a topic first'); return; }
+
+  let prompt = '';
+  if(role){
+    const roles = {teacher:{en:'a patient and clear teacher',fr:'un professeur patient et clair',ar:'معلم صبور وواضح'},
+      engineer:{en:'an experienced electronics engineer',fr:'un ingénieur électronique expérimenté',ar:'مهندس إلكترونيات خبير'},
+      scientist:{en:'a friendly scientist',fr:'un scientifique sympathique',ar:'عالم ودود'},
+      friend:{en:'a helpful and encouraging friend',fr:'un ami serviable et encourageant',ar:'صديق مساعد ومشجع'}};
+    const r = roles[role];
+    prompt += currentLang==='ar'?`تصرف كـ${r[currentLang]||r.en}. `:currentLang==='fr'?`Agis comme ${r[currentLang]||r.en}. `:`Act as ${r[currentLang]||r.en}. `;
+  }
+
+  prompt += topic + '. ';
+
+  if(platform){
+    const plats = {microbit:'micro:bit (MicroPython)',esp32:'ESP32 (Arduino C++)',python:'Python',scratch:'Scratch'};
+    prompt += currentLang==='ar'?`المنصة: ${plats[platform]}. `:currentLang==='fr'?`Plateforme: ${plats[platform]}. `:`Platform: ${plats[platform]}. `;
+  }
+
+  const formats = {
+    steps:{en:'Give me step-by-step instructions.',fr:'Donne-moi des instructions étape par étape.',ar:'أعطني تعليمات خطوة بخطوة.'},
+    code:{en:'Write the complete code with comments explaining each section.',fr:'Écris le code complet avec des commentaires expliquant chaque section.',ar:'اكتب الكود الكامل مع تعليقات تشرح كل قسم.'},
+    list:{en:'Give me a clear numbered list.',fr:'Donne-moi une liste numérotée claire.',ar:'أعطني قائمة مرقمة واضحة.'},
+    explain:{en:'Explain it simply with an analogy and 2 examples.',fr:'Explique simplement avec une analogie et 2 exemples.',ar:'اشرحه ببساطة مع تشبيه ومثالين.'}
+  };
+  prompt += (formats[format][currentLang]||formats[format].en) + ' ';
+
+  if(extra) prompt += extra;
+
+  const output = document.getElementById('builder-output');
+  output.style.display = 'block';
+  output.innerHTML = escapeHtml(prompt.trim()) + `<button class="copy-btn" onclick="copyText(this.parentElement)">${t('copy')}</button>`;
+}
+
+// ═══════════════════════════════════════════
+// PROMPT RATER
+// ═══════════════════════════════════════════
+function ratePrompt(){
+  const input = document.getElementById('rater-input').value.trim();
+  if(!input) return;
+
+  let score = 0;
+  const tips = [];
+  const words = input.split(/\s+/).length;
+
+  // Length check
+  if(words >= 10) score++;
+  if(words >= 25) score++;
+
+  // Specificity
+  if(/\d/.test(input)) score++; // has numbers
+  else tips.push(t('rater_missing_specific'));
+
+  // Context clues
+  if(/\b(i am|i'm|my|we|our|أنا|عمري|je suis|j'ai|mon|ma|nous)\b/i.test(input)) score++;
+  else tips.push(t('rater_missing_context'));
+
+  // Format request
+  if(/\b(list|steps|table|code|json|format|example|قائمة|خطوات|كود|جدول|liste|étapes|tableau)\b/i.test(input)) score++;
+  else tips.push(t('rater_missing_format'));
+
+  // Role assignment
+  if(/\b(act as|you are|pretend|role|تصرف|أنت|agis comme|tu es)\b/i.test(input)) score++;
+  else tips.push(t('rater_missing_role'));
+
+  // Constraints
+  if(/\b(don't|do not|avoid|keep.*under|maximum|لا تستخدم|أقل من|ne.*pas|évite|moins de)\b/i.test(input)) score++;
+
+  score = Math.min(5, score);
+  const stars = '★'.repeat(score) + '☆'.repeat(5-score);
+
+  const output = document.getElementById('rater-output');
+  const starsEl = document.getElementById('rater-stars');
+  const feedbackEl = document.getElementById('rater-feedback');
+
+  output.style.display = 'block';
+  starsEl.textContent = stars;
+
+  let feedback = '';
+  if(score >= 4) feedback = `<p>${t('rater_great')}</p>`;
+  else if(score >= 3) feedback = `<p>${t('rater_good')}</p>`;
+
+  if(tips.length > 0){
+    feedback += '<div style="margin-top:8px">';
+    tips.forEach(tip => { feedback += `<div class="rater-suggestion">${tip}</div>`; });
+    feedback += '</div>';
+  }
+  feedbackEl.innerHTML = feedback;
+}
+
+// ═══════════════════════════════════════════
+// LIBRARY
+// ═══════════════════════════════════════════
+function renderLibrary(){
+  const cats = ['all','school','code','creative','science','microbit','esp32','fun'];
+  const filtersEl = document.getElementById('library-filters');
+  filtersEl.innerHTML = cats.map(c =>
+    `<button class="lib-filter-btn ${c==='all'?'active':''}" onclick="filterLibrary('${c}',this)">${t('cat_'+c)}</button>`
+  ).join('');
+  filterLibrary('all');
+}
+
+function filterLibrary(cat, btn){
+  if(btn){
+    document.querySelectorAll('.lib-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const listEl = document.getElementById('library-list');
+  const filtered = cat === 'all' ? promptLibrary : promptLibrary.filter(p => p.cat === cat);
+
+  listEl.innerHTML = filtered.map(p => `
+    <div class="lib-item">
+      <div class="li-cat">${p.icon}</div>
+      <div class="li-body">
+        <div class="li-title">${p.title[currentLang]||p.title.en}</div>
+        <div class="li-prompt">${escapeHtml(p.prompt[currentLang]||p.prompt.en).substring(0,120)}...</div>
+      </div>
+      <button class="li-copy" onclick="copyTextStr(\`${escapeForJs(p.prompt[currentLang]||p.prompt.en)}\`)">${t('copy')}</button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeForJs(str){
+  return str.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+}
+
+function copyText(el){
+  const text = el.textContent || el.innerText;
+  navigator.clipboard.writeText(text.replace(t('copy'),'')).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    if(btn){ const orig = btn.textContent; btn.textContent = t('copied'); setTimeout(()=>btn.textContent=orig, 1500); }
+  });
+}
+function copyTextStr(str){
+  navigator.clipboard.writeText(str).then(()=>{
+    // Brief visual feedback could be added
+  });
+}
+
+// ═══════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if(currentPage === 'learn' && !e.target.matches('textarea,input')){
+    const filtered = getLessonsForLevel();
+    if(e.key === 'ArrowRight' && currentLesson < filtered.length-1) selectLesson(currentLesson+1);
+    if(e.key === 'ArrowLeft' && currentLesson > 0) selectLesson(currentLesson-1);
+  }
+  if(e.key === 'Escape') closeLabModal();
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+updateAllText();
+setLevel('newbie');
+renderLabs();
+renderLibrary();
+renderLearnSidebar();
+renderLesson(0);
+</script>
+</body>
+</html>
